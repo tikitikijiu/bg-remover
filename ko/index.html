@@ -70,7 +70,7 @@
           "name": "저장할 수 있는 형식은 무엇인가요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "배경이 투명한 투명 PNG와 흰 배경 JPEG 두 가지입니다. 투명 PNG는 디자인·자료에 붙이기에, 흰 배경 JPEG는 중고거래 출품이나 명함처럼 흰 배경이 좋은 경우에 적합합니다."
+            "text": "배경이 투명한 투명 PNG, 흰 배경 JPEG, 원하는 배경색 PNG 세 가지입니다. 배경색은 컬러 휠이나 HEX·CMYK 수치로 지정할 수 있습니다."
           }
         },
         {
@@ -234,6 +234,23 @@
   }
   #save:hover { background: var(--accent-dark); color: #fff; }
 
+
+  .picker { display: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 0 0 18px; text-align: center; }
+  .picker.open { display: block; }
+  .wheel { position: relative; width: 190px; height: 190px; margin: 0 auto; border-radius: 50%; cursor: pointer; touch-action: none;
+    background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0) 70%), conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+  .wheel-dot { position: absolute; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.4); transform: translate(-50%,-50%); pointer-events: none; }
+  .bright { position: relative; height: 4px; border-radius: 999px; margin: 20px 8px 16px; cursor: pointer; touch-action: none; }
+  .bright-dot { position: absolute; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.35); transform: translate(-50%,-50%); pointer-events: none; }
+  .picker-row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .picker-swatch { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); display: inline-block; }
+  .picker .hex-label { font-size: 12px; color: var(--sub); letter-spacing: .08em; }
+  .picker input { font-size: 14px; color: #333; border: 1px solid #d8cfc4; border-radius: 8px; padding: 5px 6px; background: #fff; text-align: center; }
+  .picker #hexInput { width: 84px; font-size: 15px; }
+  .cmyk-row { display: flex; gap: 8px; justify-content: center; }
+  .cmyk-row label { font-size: 12px; color: var(--sub); display: flex; flex-direction: column; gap: 3px; }
+  .cmyk-row input { width: 56px; }
+
   .ad { margin: 28px 0 0; min-height: 0; text-align: center; }
   .ad:empty { display: none; }
 
@@ -283,13 +300,11 @@
   <section id="work" hidden>
     <div class="row">
       <figure>
-        <div class="label">원본 사진</div>
         <div class="frame"><img id="orig" alt="원본 사진"></div>
         <figcaption id="origInfo"></figcaption>
       </figure>
       <figure>
-        <div class="label">배경 없음</div>
-        <div class="frame checker"><span id="cutPlaceholder" class="cut-placeholder">여기에 표시됩니다</span><img id="cut" alt="배경을 지운 사진" hidden></div>
+        <div class="frame checker" id="cutFrame"><span id="cutPlaceholder" class="cut-placeholder">여기에 표시됩니다</span><img id="cut" alt="배경을 지운 사진" hidden></div>
         <figcaption id="cutInfo"></figcaption>
       </figure>
     </div>
@@ -297,6 +312,24 @@
     <div class="opts">
       <label><input type="radio" name="fmt" value="png" checked> 투명 PNG</label>
       <label><input type="radio" name="fmt" value="jpg"> 흰 배경 JPEG</label>
+      <label><input type="radio" name="fmt" value="color"> 배경색</label>
+    </div>
+
+
+    <div class="picker" id="picker">
+      <div class="wheel" id="wheel"><div class="wheel-dot" id="wheelDot"></div></div>
+      <div class="bright" id="bright"><div class="bright-dot" id="brightDot"></div></div>
+      <div class="picker-row">
+        <span class="picker-swatch" id="pickerSwatch"></span>
+        <span class="hex-label">HEX</span>
+        <input id="hexInput" value="#4557f5" spellcheck="false">
+      </div>
+      <div class="cmyk-row">
+        <label>C<input id="cInput" type="number" min="0" max="100"></label>
+        <label>M<input id="mInput" type="number" min="0" max="100"></label>
+        <label>Y<input id="yInput" type="number" min="0" max="100"></label>
+        <label>K<input id="kInput" type="number" min="0" max="100"></label>
+      </div>
     </div>
 
     <div class="actions">
@@ -332,7 +365,7 @@
     <h3>사진이 서버로 전송되나요?</h3>
     <p>아니요. 배경 판정과 투명 처리는 사용 중인 기기의 브라우저 안에서만 이루어집니다. 처음에만 판정 데이터를 외부 CDN에서 가져오지만, 사진 내용이 전송되지는 않습니다.</p>
     <h3>저장할 수 있는 형식은 무엇인가요?</h3>
-    <p>배경이 투명한 투명 PNG와 흰 배경 JPEG 두 가지입니다. 투명 PNG는 디자인·자료에 붙이기에, 흰 배경 JPEG는 중고거래 출품이나 명함처럼 흰 배경이 좋은 경우에 적합합니다.</p>
+    <p>배경이 투명한 투명 PNG, 흰 배경 JPEG, 원하는 배경색 PNG 세 가지입니다. 배경색은 컬러 휠이나 HEX·CMYK 수치로 지정할 수 있습니다.</p>
     <h3>스마트폰에서도 쓸 수 있나요?</h3>
     <p>네, iPhone과 Android 브라우저에서 사진을 골라 처리할 수 있습니다. 다만 iPhone의 HEIC 형식은 브라우저에 따라 읽지 못할 수 있으니, 그럴 때는 JPEG나 PNG로 변환해 시도해 주세요.</p>
     <h3>처리에 시간이 걸리는 이유는 무엇인가요?</h3>
@@ -519,15 +552,17 @@ async function refreshSaveLink() {
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = fmt === 'color' ? bgColor : '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0);
-  const jpg = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
+  const jpg = fmt === 'color'
+    ? await new Promise((res) => canvas.toBlob(res, 'image/png'))
+    : await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
   if (saveLink.dataset.url) URL.revokeObjectURL(saveLink.dataset.url);
   const url = URL.createObjectURL(jpg);
   saveLink.dataset.url = url;
   saveLink.href = url;
-  saveLink.download = sourceName + '_白背景.jpg';
+  saveLink.download = sourceName + (fmt === 'color' ? '_배경색.png' : '_白背景.jpg');
   saveBlob = jpg;
   saveName = saveLink.download;
   saveLink.hidden = false;
@@ -544,7 +579,11 @@ saveLink.addEventListener('click', async (e) => {
 });
 
 document.querySelectorAll('input[name="fmt"]').forEach((el) => {
-  el.addEventListener('change', refreshSaveLink);
+  el.addEventListener('change', () => {
+    picker.classList.toggle('open', currentFmt() === 'color');
+    renderPicker();
+    refreshSaveLink();
+  });
 });
 
 

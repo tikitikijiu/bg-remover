@@ -245,6 +245,8 @@
   .foot { margin-top: 10px; }
   .sample { margin: 0 0 24px; }
   .sample img { width: 100%; height: auto; border-radius: 12px; display: block; }
+  .sp-br { display: none; }
+  @media (max-width: 480px) { .sp-br { display: inline; } }
   .sample-note { font-size: 12px; color: var(--sub); margin: 8px 0 0; text-align: center; }
   .seo { margin-top: 36px; font-size: 14px; }
   .seo h2 { font-size: 17px; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 10px; }
@@ -265,7 +267,7 @@
   <p class="sub">Drag &amp; drop a photo,<br>or just choose one, to make its background transparent.<br>Your photo never leaves your device and is processed only in your browser.</p>
   <div class="sample">
     <img id="sample-img" src="../sample.webp" style="cursor:pointer" alt="Background changing from original to transparent" width="480" height="480">
-    <p class="sample-note">Just add a photo and the background becomes transparent. (Click the image to replay)</p>
+    <p class="sample-note">Just add a photo and the background becomes transparent. <br class="sp-br">(Click the image to replay)</p>
   </div>
 
   <div class="drop" id="drop">

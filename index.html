@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>背景削除・透過PNG変換｜無料・登録不要の背景透過ツール</title>
 <meta name="description" content="写真を入れるだけで背景を削除して透過PNGに変換できる無料ツール。登録不要で、写真は端末の中だけで処理されサーバーに送信しません。白背景JPEGでの保存にも対応しています。">
-<meta name="theme-color" content="#6b8f71">
+<meta name="theme-color" content="#d3c3b8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="背景削除・透過PNG変換｜無料・登録不要の背景透過ツール">
 <meta property="og:description" content="写真を入れるだけで背景を削除して透過PNGに変換できる無料ツール。登録不要で、写真は端末の中だけで処理されサーバーに送信しません。白背景JPEGでの保存にも対応しています。">
@@ -109,8 +109,8 @@
     --sub: #7a736c;
     --line: #e3ded8;
     --bg: #faf8f5;
-    --accent: #6b8f71;
-    --accent-dark: #56775b;
+    --accent: #d3c3b8;
+    --accent-dark: #a58062;
   }
   * { box-sizing: border-box; }
   body {
@@ -145,7 +145,7 @@
     text-align: center;
     transition: border-color .15s, background .15s;
   }
-  .drop.over { border-color: var(--accent); background: #f3f7f3; }
+  .drop.over { border-color: var(--accent-dark); background: #f7f1ea; }
   .drop p { margin: 0 0 14px; color: var(--sub); font-size: 14px; }
 
   button {
@@ -155,10 +155,10 @@
     border-radius: 10px;
     padding: 12px 22px;
     background: var(--accent);
-    color: #fff;
+    color: var(--ink);
     font-size: 15px;
   }
-  button:hover { background: var(--accent-dark); }
+  button:hover { background: var(--accent-dark); color: #fff; }
   button:disabled { background: #c8c4bf; cursor: default; }
   button.ghost {
     background: #fff;
@@ -223,11 +223,11 @@
     padding: 13px 24px;
     border-radius: 10px;
     background: var(--accent);
-    color: #fff;
+    color: var(--ink);
     text-decoration: none;
     font-size: 15px;
   }
-  #save:hover { background: var(--accent-dark); }
+  #save:hover { background: var(--accent-dark); color: #fff; }
 
   .ad { margin: 28px 0 0; min-height: 0; text-align: center; }
   .ad:empty { display: none; }

@@ -265,8 +265,8 @@
   <h1>無料背景削除ツール</h1>
   <p class="sub">写真をドラッグ＆ドロップ、または選ぶだけで背景を透明にできます。写真は端末の外に出ることなく、ブラウザの中だけで処理されます。</p>
   <div class="sample">
-    <img src="./sample.webp" alt="背景ありから背景なしへの変化" width="480" height="480">
-    <p class="sample-note">写真を入れるだけで、背景が透明になります。</p>
+    <img id="sample-img" src="./sample.webp" style="cursor:pointer" alt="背景ありから背景なしへの変化" width="480" height="480">
+    <p class="sample-note">写真を入れるだけで、背景が透明になります。（画像をクリックで再生）</p>
   </div>
 
   <div class="drop" id="drop">
@@ -528,6 +528,18 @@ window.addEventListener('paste', (e) => {
   const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
   if (item) acceptFile(item.getAsFile());
 });
+</script>
+<script>
+(function () {
+  var img = document.getElementById("sample-img");
+  if (!img) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    img.src = "./sample-poster.webp";
+  }
+  img.addEventListener("click", function () {
+    img.src = "./sample.webp?r=" + Date.now();
+  });
+})();
 </script>
 </body>
 </html>

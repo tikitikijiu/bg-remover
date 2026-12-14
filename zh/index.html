@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>删除背景・转换透明PNG｜免费免注册的背景透明工具</title>
+<meta name="description" content="只需放入照片即可删除背景并转换为透明PNG的免费工具。无需注册，照片仅在您的设备上处理，不会上传到服务器。也支持保存为白底JPEG。">
+<meta name="theme-color" content="#6b8f71">
+<meta property="og:type" content="website">
+<meta property="og:title" content="删除背景・转换透明PNG｜免费免注册的背景透明工具">
+<meta property="og:description" content="只需放入照片即可删除背景并转换为透明PNG的免费工具。无需注册，照片仅在您的设备上处理，不会上传到服务器。也支持保存为白底JPEG。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="ja" href="https://bg-remover-six-kohl.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://bg-remover-six-kohl.vercel.app/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://bg-remover-six-kohl.vercel.app/zh/">
+<link rel="alternate" hreflang="ko" href="https://bg-remover-six-kohl.vercel.app/ko/">
+<link rel="alternate" hreflang="x-default" href="https://bg-remover-six-kohl.vercel.app/">
+<link rel="canonical" href="https://bg-remover-six-kohl.vercel.app/zh/">
+<meta property="og:url" content="https://bg-remover-six-kohl.vercel.app/zh/">
+<meta property="og:site_name" content="删除背景">
+<meta property="og:image" content="https://bg-remover-six-kohl.vercel.app/og.jpg">
+<meta name="twitter:image" content="https://bg-remover-six-kohl.vercel.app/og.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "删除背景",
+      "alternateName": "删除背景并转换透明PNG工具",
+      "url": "https://bg-remover-six-kohl.vercel.app/zh/",
+      "description": "只需放入照片即可删除背景并转换为透明PNG的免费工具。无需注册，照片仅在您的设备上处理，不会上传到服务器。也支持保存为白底JPEG。",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "zh-Hans",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "YUZUNEKO"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "删除背景免费吗？需要注册吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "免费使用。无需注册账号或登录，打开页面选择照片即可。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "照片会被发送到服务器吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会。背景判定和透明处理只在您设备的浏览器中进行。第一次会从外部CDN获取判定数据，但照片内容不会被发送。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "可以保存为什么格式？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "透明PNG和白底JPEG两种。透明PNG适合贴入设计和资料，白底JPEG适合二手平台出品和名片等需要白底的场合。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "手机上能用吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以，在iPhone和Android浏览器中选择照片处理。但iPhone的HEIC格式在某些浏览器中可能无法读取，此时请转换为JPEG或PNG再试。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么处理需要时间？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "只有第一次需要加载判定数据，网速快时1分钟以内，慢时可能更久。第二张起会更快。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "什么情况下抠图效果不佳？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "头发以及与背景颜色相近的部分，边缘可能稍显柔和。主体与背景色差越大的照片效果越好。"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236b8f71'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #2c2a28;
+    --sub: #7a736c;
+    --line: #e3ded8;
+    --bg: #faf8f5;
+    --accent: #6b8f71;
+    --accent-dark: #56775b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 20px calc(64px + env(safe-area-inset-bottom));
+  }
+  @media (max-width: 480px) {
+    main { padding: 20px 14px calc(48px + env(safe-area-inset-bottom)); }
+    h1 { font-size: 20px; }
+    .row { grid-template-columns: 1fr; gap: 18px; }
+    .actions button { flex: 1 1 auto; }
+    button, #save { width: 100%; text-align: center; }
+    figure img { max-height: 46vh; }
+  }
+  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .02em; }
+  .sub { color: var(--sub); font-size: 13px; margin: 0 0 22px; }
+
+  .drop {
+    border: 2px dashed var(--line);
+    border-radius: 14px;
+    background: #fff;
+    padding: 34px 20px;
+    text-align: center;
+    transition: border-color .15s, background .15s;
+  }
+  .drop.over { border-color: var(--accent); background: #f3f7f3; }
+  .drop p { margin: 0 0 14px; color: var(--sub); font-size: 14px; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 22px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:disabled { background: #c8c4bf; cursor: default; }
+  button.ghost {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 22px 0 16px;
+  }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+
+  figure { margin: 0; }
+  figure .frame {
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+  }
+  figure .frame.checker {
+    background:
+      linear-gradient(45deg, #e9e6e1 25%, transparent 25%, transparent 75%, #e9e6e1 75%),
+      linear-gradient(45deg, #e9e6e1 25%, #fff 25%, #fff 75%, #e9e6e1 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+  }
+  figure img { display: block; max-width: 100%; max-height: 320px; }
+  figcaption {
+    font-size: 12px;
+    color: var(--sub);
+    margin-top: 6px;
+    word-break: break-all;
+  }
+  .label { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+
+  .opts {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin: 6px 0 18px;
+    font-size: 14px;
+  }
+  .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  #status { font-size: 13px; color: var(--sub); min-height: 24px; margin: 14px 0 0; }
+  #status.error { color: #b23b2e; }
+
+  #save {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 13px 24px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  #save:hover { background: var(--accent-dark); }
+
+  .ad { margin: 28px 0 0; min-height: 0; text-align: center; }
+  .ad:empty { display: none; }
+
+  .note {
+    margin-top: 22px;
+    font-size: 12px;
+    color: var(--sub);
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .note p { margin: 4px 0; }
+  .note a { color: var(--accent-dark); }
+  .foot { margin-top: 10px; }
+  .sample { margin: 0 0 24px; }
+  .sample img { width: 100%; height: auto; border-radius: 12px; display: block; }
+  .sample-note { font-size: 12px; color: var(--sub); margin: 8px 0 0; text-align: center; }
+  .seo { margin-top: 36px; font-size: 14px; }
+  .seo h2 { font-size: 17px; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .seo h3 { font-size: 15px; margin: 20px 0 4px; }
+  .seo p { margin: 6px 0; }
+  .seo ol, .seo ul { padding-left: 1.3em; margin: 6px 0; }
+  .lang { text-align: right; font-size: 13px; margin: 0 0 12px; color: var(--sub); }
+  .lang a { color: var(--accent-dark); text-decoration: none; }
+  .lang a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <nav class="lang"><a href="../" hreflang="ja">日本語</a> | <a href="../en/" hreflang="en">English</a> | <strong>中文</strong> | <a href="../ko/" hreflang="ko">한국어</a></nav>
+  <h1>删除背景并转换为PNG</h1>
+  <p class="sub">放入照片，背景就会变透明。照片仅在此设备上处理，不会发送到任何地方。</p>
+  <div class="sample">
+    <img src="../sample.webp" alt="背景从原图变为透明的变化" width="480" height="480">
+    <p class="sample-note">只需放入照片，背景就会变透明。</p>
+  </div>
+
+  <div class="drop" id="drop">
+    <p>把照片拖到这里</p>
+    <button type="button" class="ghost" id="pick">选择照片</button>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+
+  <section id="work" hidden>
+    <div class="row">
+      <figure>
+        <div class="label">原照片</div>
+        <div class="frame"><img id="orig" alt="原照片"></div>
+        <figcaption id="origInfo"></figcaption>
+      </figure>
+      <figure>
+        <div class="label">无背景</div>
+        <div class="frame checker"><img id="cut" alt="已删除背景的照片"></div>
+        <figcaption id="cutInfo"></figcaption>
+      </figure>
+    </div>
+
+    <div class="opts">
+      <label><input type="radio" name="fmt" value="png" checked> 透明PNG</label>
+      <label><input type="radio" name="fmt" value="jpg"> 白底JPEG</label>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="run">删除背景</button>
+      <button type="button" class="ghost" id="again">选择其他照片</button>
+    </div>
+    <p id="status"></p>
+    <a id="save" download hidden>保存</a>
+  </section>
+
+    <div class="ad" id="ad-bottom">
+      </div>
+
+  <section class="seo">
+    <h2>使用方法</h2>
+    <ol>
+      <li>把照片拖入上方框中，或点击「选择照片」选择一张。</li>
+      <li>点击「删除背景」。第一次准备需要一些时间（网速快时1分钟以内）。</li>
+      <li>结果出现后选择保存格式。透明PNG背景透明，白底JPEG适合二手平台和名片。</li>
+      <li>点击「保存」即可下载到设备。</li>
+    </ol>
+    <h2>适用场景</h2>
+    <ul>
+      <li>把二手平台・网店的商品照片统一为白底</li>
+      <li>制作可贴入传单、资料、演示文稿的透明PNG素材</li>
+      <li>把社交头像和帖子图片的背景变透明</li>
+      <li>把证件照和头像照片的背景变白</li>
+    </ul>
+    <h2>常见问题</h2>
+    <h3>删除背景免费吗？需要注册吗？</h3>
+    <p>免费使用。无需注册账号或登录，打开页面选择照片即可。</p>
+    <h3>照片会被发送到服务器吗？</h3>
+    <p>不会。背景判定和透明处理只在您设备的浏览器中进行。第一次会从外部CDN获取判定数据，但照片内容不会被发送。</p>
+    <h3>可以保存为什么格式？</h3>
+    <p>透明PNG和白底JPEG两种。透明PNG适合贴入设计和资料，白底JPEG适合二手平台出品和名片等需要白底的场合。</p>
+    <h3>手机上能用吗？</h3>
+    <p>可以，在iPhone和Android浏览器中选择照片处理。但iPhone的HEIC格式在某些浏览器中可能无法读取，此时请转换为JPEG或PNG再试。</p>
+    <h3>为什么处理需要时间？</h3>
+    <p>只有第一次需要加载判定数据，网速快时1分钟以内，慢时可能更久。第二张起会更快。</p>
+    <h3>什么情况下抠图效果不佳？</h3>
+    <p>头发以及与背景颜色相近的部分，边缘可能稍显柔和。主体与背景色差越大的照片效果越好。</p>
+  </section>
+
+  <div class="note">
+    <p>第一次需要加载判定数据，所以需要一些时间（网速快时1分钟以内）。第二张起会更快。</p>
+    <p>头发以及与背景颜色相近的部分，边缘可能稍显柔和。</p>
+    <p>大照片会先缩小到长边4000px再处理。</p>
+    <p class="foot"><a href="../about.html">使用方法・运营者信息・隐私政策（日语）</a></p>
+  </div>
+</main>
+
+<script type="module">
+const CDN = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+const MAX_EDGE = 4000;
+
+const drop = document.getElementById('drop');
+const pick = document.getElementById('pick');
+const fileInput = document.getElementById('file');
+const work = document.getElementById('work');
+const origImg = document.getElementById('orig');
+const cutImg = document.getElementById('cut');
+const origInfo = document.getElementById('origInfo');
+const cutInfo = document.getElementById('cutInfo');
+const runBtn = document.getElementById('run');
+const statusEl = document.getElementById('status');
+const saveLink = document.getElementById('save');
+
+let sourceBlob = null;   
+let sourceName = 'photo';
+let cutBlob = null;      
+let cutWidth = 0;
+let cutHeight = 0;
+
+const fmtMB = (bytes) => (bytes / 1048576).toFixed(bytes < 1048576 ? 2 : 1) + 'MB';
+
+function setStatus(text, isError = false) {
+  statusEl.textContent = text;
+  statusEl.classList.toggle('error', isError);
+}
+
+function baseName(name) {
+  return (name || 'photo').replace(/\.[^.]+$/, '');
+}
+
+
+async function prepare(file) {
+  const bitmap = await createImageBitmap(file);
+  const longEdge = Math.max(bitmap.width, bitmap.height);
+  if (longEdge <= MAX_EDGE) {
+    return { blob: file, width: bitmap.width, height: bitmap.height, scaled: false };
+  }
+  const ratio = MAX_EDGE / longEdge;
+  const w = Math.round(bitmap.width * ratio);
+  const h = Math.round(bitmap.height * ratio);
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+  const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+  return { blob, width: w, height: h, scaled: true };
+}
+
+async function acceptFile(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    setStatus('请选择图片文件。', true);
+    return;
+  }
+  setStatus('正在读取照片…');
+  try {
+    const prepared = await prepare(file);
+    sourceBlob = prepared.blob;
+    sourceName = baseName(file.name);
+    cutBlob = null;
+    cutImg.removeAttribute('src');
+    saveLink.hidden = true;
+
+    origImg.src = URL.createObjectURL(sourceBlob);
+    origInfo.textContent = file.name + ' ・ ' + prepared.width + '×' + prepared.height + ' ・ ' + fmtMB(sourceBlob.size)
+      + (prepared.scaled ? '（已缩小到长边4000px）' : '');
+    cutInfo.textContent = '尚未处理';
+    work.hidden = false;
+    drop.hidden = true;
+    runBtn.disabled = false;
+    setStatus('');
+    window.scrollTo({ top: work.offsetTop - 20, behavior: 'smooth' });
+  } catch (err) {
+    console.error(err);
+    setStatus('无法读取这张照片（如iPhone的HEIC）。请尝试JPEG或PNG。', true);
+  }
+}
+
+drop.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  drop.classList.add('over');
+});
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', (e) => {
+  e.preventDefault();
+  drop.classList.remove('over');
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) acceptFile(file);
+});
+pick.addEventListener('click', () => fileInput.click());
+document.getElementById('again').addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => {
+  if (fileInput.files && fileInput.files[0]) acceptFile(fileInput.files[0]);
+});
+
+let remover = null;
+async function getRemover() {
+  if (!remover) {
+    setStatus('正在进行首次准备（加载数据中）…');
+    remover = await import(CDN);
+  }
+  return remover;
+}
+
+runBtn.addEventListener('click', async () => {
+  if (!sourceBlob) return;
+  runBtn.disabled = true;
+  saveLink.hidden = true;
+  cutInfo.textContent = '';
+  setStatus('正在判定背景…');
+
+  try {
+    const { removeBackground } = await getRemover();
+    const result = await removeBackground(sourceBlob, {
+      model: 'isnet_quint8',
+      output: { format: 'image/png' },
+      progress: (key, current, total) => {
+        if (!total) return;
+        const pct = Math.min(100, Math.round((current / total) * 100));
+        setStatus('准备中… ' + pct + '%');
+      }
+    });
+
+    cutBlob = result;
+    const bitmap = await createImageBitmap(result);
+    cutWidth = bitmap.width;
+    cutHeight = bitmap.height;
+    cutImg.src = URL.createObjectURL(result);
+    cutInfo.textContent = cutWidth + '×' + cutHeight + ' ・ ' + fmtMB(result.size);
+    setStatus('完成。请选择保存格式并保存。');
+    refreshSaveLink();
+  } catch (err) {
+    console.error(err);
+    setStatus('处理失败。可能是网络中断，或格式不受支持。', true);
+  } finally {
+    runBtn.disabled = false;
+  }
+});
+
+
+async function refreshSaveLink() {
+  if (!cutBlob) return;
+  const fmt = document.querySelector('input[name="fmt"]:checked').value;
+
+  if (fmt === 'png') {
+    if (saveLink.dataset.url) URL.revokeObjectURL(saveLink.dataset.url);
+    const url = URL.createObjectURL(cutBlob);
+    saveLink.dataset.url = url;
+    saveLink.href = url;
+    saveLink.download = sourceName + '_无背景.png';
+    saveLink.hidden = false;
+    return;
+  }
+
+  const bitmap = await createImageBitmap(cutBlob);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0);
+  const jpg = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
+  if (saveLink.dataset.url) URL.revokeObjectURL(saveLink.dataset.url);
+  const url = URL.createObjectURL(jpg);
+  saveLink.dataset.url = url;
+  saveLink.href = url;
+  saveLink.download = sourceName + '_白背景.jpg';
+  saveLink.hidden = false;
+}
+
+document.querySelectorAll('input[name="fmt"]').forEach((el) => {
+  el.addEventListener('change', refreshSaveLink);
+});
+
+
+window.addEventListener('paste', (e) => {
+  const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+  if (item) acceptFile(item.getAsFile());
+});
+</script>
+</body>
+</html>

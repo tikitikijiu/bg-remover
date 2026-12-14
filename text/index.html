@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字画像メーカー｜無料・登録不要で透過PNG・JPEG保存</title>
+<meta name="description" content="好きな文字を日本語フォントで画像にできる無料ツール。フォント・大きさ・太さ・色を選んで、透過PNGやJPEGで保存できます。登録不要。">
+<link rel="canonical" href="https://bg-remover-six-kohl.vercel.app/text/">
+<meta property="og:title" content="文字画像メーカー｜無料・登録不要">
+<meta property="og:description" content="好きな文字を日本語フォントで画像に。透過PNG・JPEGで保存できます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bg-remover-six-kohl.vercel.app/text/">
+<meta property="og:image" content="https://bg-remover-six-kohl.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8f6f57">
+<meta name="google-adsense-account" content="ca-pub-3468467934493587">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f9f3ec;
+    --ink: #333333;
+    --sub: #7a736c;
+    --line: #e3ded8;
+    --accent: #8f6f57;
+    --accent-dark: #7d5f4a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 20px calc(64px + env(safe-area-inset-bottom)); }
+  @media (max-width: 480px) {
+    main { padding: 20px 14px calc(48px + env(safe-area-inset-bottom)); }
+    h1 { font-size: 26px; }
+  }
+  [hidden] { display: none !important; }
+  @font-face { font-family: "TitleFont"; src: url("../title-ja.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  .logo { display: block; width: 56px; height: 56px; margin: 4px auto 10px; border-radius: 14px; }
+  h1 { font-family: "TitleFont", -apple-system, "Hiragino Sans", sans-serif; font-size: 32px; font-weight: 900; color: var(--accent); text-align: center; margin: 0 0 8px; letter-spacing: .08em; line-height: 1.3; }
+  .sub { color: var(--sub); font-size: 13px; margin: 0 0 22px; text-align: center; }
+  .nav { text-align: center; font-size: 14px; margin: 0 0 20px; }
+  .nav a { color: var(--accent-dark); }
+  textarea {
+    width: 100%; font-size: 17px; padding: 12px; border: 1px solid #d8cfc4;
+    border-radius: 10px; background: #fff; color: var(--ink); font-family: inherit; resize: vertical;
+  }
+  .preview {
+    margin-top: 12px; min-height: 160px; border-radius: 12px; display: flex;
+    align-items: center; justify-content: center; overflow: hidden;
+    background:
+      linear-gradient(45deg, #e9e6e1 25%, transparent 25%, transparent 75%, #e9e6e1 75%),
+      linear-gradient(45deg, #e9e6e1 25%, #fff 25%, #fff 75%, #e9e6e1 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px;
+  }
+  .preview span { line-height: 1.25; white-space: pre-wrap; text-align: center; word-break: break-all; }
+  .slider-row { display: flex; gap: 10px; align-items: center; margin-top: 14px; font-size: 14px; }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .slider-row .val { min-width: 52px; text-align: right; color: var(--sub); font-size: 13px; }
+  .opts { display: flex; gap: 18px; flex-wrap: wrap; margin: 16px 0 0; font-size: 14px; }
+  .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .controls { display: flex; gap: 8px; margin-top: 14px; align-items: flex-start; }
+  .font-wrap { flex: 1; min-width: 0; }
+  .font-btn {
+    width: 100%; font-size: 15px; padding: 10px 12px; border: 1px solid #d8cfc4;
+    border-radius: 10px; background: #fff; color: var(--ink); text-align: left;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-family: inherit;
+  }
+  .font-btn .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .font-btn .arrow { color: var(--sub); margin-left: 8px; }
+  .font-list {
+    display: none; margin-top: 6px; background: #fff; border: 1px solid #d8cfc4;
+    border-radius: 10px; max-height: 280px; overflow-y: auto;
+  }
+  .font-list.open { display: block; }
+  .font-item { padding: 9px 14px; cursor: pointer; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .font-item:hover { background: #f3ece4; }
+  .font-item.selected { background: #2f6fed; color: #fff; }
+  select {
+    font-size: 15px; padding: 10px; border: 1px solid #d8cfc4; border-radius: 10px;
+    background: #fff; color: var(--ink); font-family: inherit;
+  }
+  .swatch-btn {
+    width: 52px; height: 44px; border: 1px solid #d8cfc4; border-radius: 10px;
+    cursor: pointer; padding: 0; flex: none;
+  }
+  .picker { display: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 12px; text-align: center; }
+  .picker.open { display: block; }
+  .picker-title { font-size: 13px; color: var(--sub); margin: 0 0 10px; }
+  .wheel { position: relative; width: 190px; height: 190px; margin: 0 auto; border-radius: 50%; cursor: pointer; touch-action: none;
+    background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0) 70%), conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+  .wheel-dot { position: absolute; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.4); transform: translate(-50%,-50%); pointer-events: none; }
+  .bright { position: relative; height: 4px; border-radius: 999px; margin: 20px 8px 16px; cursor: pointer; touch-action: none; }
+  .bright-dot { position: absolute; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.35); transform: translate(-50%,-50%); pointer-events: none; }
+  .picker-row { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .picker-swatch { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); display: inline-block; }
+  .picker .hex-label { font-size: 12px; color: var(--sub); letter-spacing: .08em; }
+  .picker input { font-size: 14px; color: #333; border: 1px solid #d8cfc4; border-radius: 8px; padding: 5px 6px; background: #fff; text-align: center; font-family: inherit; }
+  .picker #hexInput { width: 84px; font-size: 15px; }
+  .cmyk-row { display: flex; gap: 8px; justify-content: center; }
+  .cmyk-row label { font-size: 12px; color: var(--sub); display: flex; flex-direction: column; gap: 3px; }
+  .cmyk-row input { width: 56px; }
+  #save {
+    display: block; width: 100%; margin-top: 18px; padding: 13px 24px; border-radius: 10px;
+    background: var(--accent); color: #fff; text-align: center; text-decoration: none;
+    font-size: 15px; border: none; cursor: pointer; font-family: inherit;
+  }
+  #save:hover { background: var(--accent-dark); }
+  .save-note { font-size: 12.5px; color: var(--sub); text-align: center; margin: 10px 0 0; line-height: 1.7; }
+  .out-info { font-size: 13px; color: var(--sub); text-align: center; margin: 10px 0 0; }
+  .seo { margin-top: 36px; font-size: 14px; }
+  .seo h2 { font-size: 17px; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .seo h2::before, .seo h2::after { content: ""; width: 22px; height: 22px; background: url("../paw.svg") center / contain no-repeat; flex: none; }
+  .seo h3 { font-size: 15px; margin: 20px 0 4px; }
+  .seo p { margin: 6px 0; }
+  .seo ol, .seo ul { padding-left: 1.3em; margin: 6px 0; }
+  .copyright { font-size: 12px; color: var(--sub); text-align: center; margin: 18px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../favicon.svg" alt="" width="56" height="56">
+  <h1>文字画像メーカー</h1>
+  <p class="sub">好きな文字をフォントで画像にできます。<br>色や大きさを選んで保存してください。</p>
+  <p class="nav"><a href="../">背景削除ツールはこちら</a></p>
+
+  <textarea id="text" rows="2" placeholder="文字を入力">ゆずねこ</textarea>
+
+  <div class="preview" id="preview"><span id="previewText"></span></div>
+  <p class="out-info" id="outInfo"></p>
+
+  <div class="slider-row">
+    <span>大きさ</span>
+    <input type="range" id="size" min="28" max="160" value="72">
+    <span class="val" id="sizeVal">72px</span>
+  </div>
+  <div class="slider-row">
+    <span>余白</span>
+    <input type="range" id="pad" min="0" max="80" value="20">
+    <span class="val" id="padVal">20px</span>
+  </div>
+
+  <div class="opts">
+    <label><input type="radio" name="bgmode" value="alpha" checked> 透過PNG</label>
+    <label><input type="radio" name="bgmode" value="white"> 白背景のJPEG</label>
+    <label><input type="radio" name="bgmode" value="color"> 背景色</label>
+  </div>
+
+  <div class="controls">
+    <div class="font-wrap">
+      <button type="button" class="font-btn" id="fontBtn"><span class="name" id="fontBtnLabel"></span><span class="arrow">▾</span></button>
+      <div class="font-list" id="fontList"></div>
+    </div>
+    <select id="weight" aria-label="太さ">
+      <option value="400">細め</option>
+      <option value="700">太め</option>
+      <option value="900" selected>極太</option>
+    </select>
+    <button type="button" class="swatch-btn" id="textColorBtn" title="文字の色" aria-label="文字の色"></button>
+    <button type="button" class="swatch-btn" id="bgColorBtn" title="背景の色" aria-label="背景の色" hidden></button>
+  </div>
+
+  <div class="picker" id="picker">
+    <p class="picker-title" id="pickerTitle">文字の色</p>
+    <div class="wheel" id="wheel"><div class="wheel-dot" id="wheelDot"></div></div>
+    <div class="bright" id="bright"><div class="bright-dot" id="brightDot"></div></div>
+    <div class="picker-row">
+      <span class="picker-swatch" id="pickerSwatch"></span>
+      <span class="hex-label">HEX</span>
+      <input id="hexInput" value="#8f6f57" spellcheck="false">
+    </div>
+    <div class="cmyk-row">
+      <label>C<input id="cInput" type="number" min="0" max="100"></label>
+      <label>M<input id="mInput" type="number" min="0" max="100"></label>
+      <label>Y<input id="yInput" type="number" min="0" max="100"></label>
+      <label>K<input id="kInput" type="number" min="0" max="100"></label>
+    </div>
+  </div>
+
+  <button type="button" id="save">保存する</button>
+  <p class="save-note">スマホで透過PNGのまま残したい場合、「保存する」→共有シートで「ファイルに保存」を選んでください。「画像を保存」だと白背景になります。</p>
+
+  <section class="seo">
+    <h2>使い方</h2>
+    <ol>
+      <li>一番上の窓に文字を入力します（改行もできます）。</li>
+      <li>大きさと余白をスライダーで調整します。</li>
+      <li>保存形式を選びます。透過PNGは背景が透明、「背景色」は好きな色を背景にできます。</li>
+      <li>一番下のドロップダウンでフォントを選び、太さと色を決めます。色の四角を押すとカラーホイールが開きます。</li>
+      <li>「保存する」を押すと、3倍の解像度で画像が保存されます。</li>
+    </ol>
+    <h2>こんな用途に</h2>
+    <ul>
+      <li>SNSのアイコンや投稿画像に入れる文字素材</li>
+      <li>チラシ・資料・プレゼンの見出し文字</li>
+      <li>スタンプやロゴの文字部分</li>
+      <li>背景を消した写真に重ねる文字</li>
+    </ul>
+    <h2>よくある質問</h2>
+    <h3>無料ですか？登録は必要ですか？</h3>
+    <p>無料で使えます。アカウント登録やログインは不要です。</p>
+    <h3>フォントは商用利用できますか？</h3>
+    <p>ここで使えるフォントはGoogle Fontsで公開されているもので、商用利用も可能なライセンスです。ただしフォント自体を再配布することはできません。</p>
+    <h3>保存できる形式は何ですか？</h3>
+    <p>背景が透明な透過PNG、白背景のJPEG、好きな色を背景にしたPNGの3種類です。色はカラーホイールやHEX・CMYKの数値で指定できます。</p>
+  </section>
+
+  <p class="copyright">Copyright © 2026 YUZUNEKO. All rights reserved.</p>
+</main>
+
+<script>
+const FONTS = [
+  ["Zen Maru Gothic", "丸文字", "400;700;900"],
+  ["M PLUS Rounded 1c", "丸ゴシック", "400;700;800"],
+  ["Kosugi Maru", "小杉丸", "400"],
+  ["Kiwi Maru", "キウイ丸", "300;500"],
+  ["Hachi Maru Pop", "はち丸ポップ", "400"],
+  ["Noto Sans JP", "ゴシック", "400;700;900"],
+  ["Sawarabi Gothic", "さわらびゴシック", "400"],
+  ["BIZ UDPGothic", "UDゴシック", "400;700"],
+  ["IBM Plex Sans JP", "IBM Plex", "400;700"],
+  ["Noto Serif JP", "明朝", "400;700;900"],
+  ["Shippori Mincho", "しっぽり明朝", "400;700;800"],
+  ["Zen Old Mincho", "オールド明朝", "400;700;900"],
+  ["Sawarabi Mincho", "さわらび明朝", "400"],
+  ["Kaisei Decol", "デザイン明朝", "400;700"],
+  ["Klee One", "教科書体", "400;600"],
+  ["Yuji Syuku", "筆文字", "400"],
+  ["Mochiy Pop One", "ポップ", "400"],
+  ["Yusei Magic", "油性マジック", "400"],
+  ["Reggae One", "レゲエ", "400"],
+  ["RocknRoll One", "ロックンロール", "400"],
+  ["Train One", "トレイン", "400"],
+  ["Rampart One", "ランパート", "400"],
+  ["Dela Gothic One", "デラゴシック", "400"],
+  ["Cherry Bomb One", "チェリーボム", "400"],
+  ["Darumadrop One", "だるまドロップ", "400"],
+  ["Stick", "スティック", "400"],
+  ["DotGothic16", "ドット", "400"]
+];
+
+const textEl = document.getElementById('text');
+const preview = document.getElementById('preview');
+const previewText = document.getElementById('previewText');
+const sizeEl = document.getElementById('size');
+const sizeVal = document.getElementById('sizeVal');
+const padEl = document.getElementById('pad');
+const padVal = document.getElementById('padVal');
+const weightEl = document.getElementById('weight');
+const fontBtn = document.getElementById('fontBtn');
+const fontBtnLabel = document.getElementById('fontBtnLabel');
+const fontList = document.getElementById('fontList');
+const textColorBtn = document.getElementById('textColorBtn');
+const bgColorBtn = document.getElementById('bgColorBtn');
+const outInfo = document.getElementById('outInfo');
+
+let fontIndex = 16;
+const loadedFonts = new Set();
+let textColor = { h: 28, s: 0.39, v: 0.56, hex: '#8f6f57' };
+let bgColor = { h: 36, s: 0.18, v: 0.83, hex: '#d3c3b8' };
+let pickerTarget = 'text';
+
+function bgMode() {
+  return document.querySelector('input[name="bgmode"]:checked').value;
+}
+
+function loadFont(i) {
+  if (loadedFonts.has(i)) return Promise.resolve();
+  loadedFonts.add(i);
+  const fam = FONTS[i][0].replace(/ /g, '+');
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=' + fam + ':wght@' + FONTS[i][2] + '&display=swap';
+  document.head.appendChild(link);
+  return document.fonts.load('400 64px "' + FONTS[i][0] + '"', textEl.value || 'ゆずねこ').catch(() => {});
+}
+
+function measure() {
+  const scale = 3;
+  const size = +sizeEl.value * scale;
+  const pad = +padEl.value * scale;
+  const lines = (textEl.value || ' ').split('\n');
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.font = weightEl.value + ' ' + size + 'px "' + FONTS[fontIndex][0] + '", sans-serif';
+  const w = Math.max(...lines.map((l) => ctx.measureText(l || ' ').width));
+  return {
+    width: Math.ceil(w) + pad * 2,
+    height: Math.ceil(size * 1.25 * lines.length) + pad * 2,
+    lines, size, pad
+  };
+}
+
+function render() {
+  previewText.textContent = textEl.value || 'ゆずねこ';
+  previewText.style.fontFamily = '"' + FONTS[fontIndex][0] + '", sans-serif';
+  previewText.style.fontWeight = weightEl.value;
+  previewText.style.fontSize = sizeEl.value + 'px';
+  previewText.style.color = textColor.hex;
+  previewText.style.padding = padEl.value + 'px';
+  sizeVal.textContent = sizeEl.value + 'px';
+  padVal.textContent = padEl.value + 'px';
+  fontBtnLabel.textContent = FONTS[fontIndex][0] + '（' + FONTS[fontIndex][1] + '）';
+  textColorBtn.style.background = textColor.hex;
+  bgColorBtn.style.background = bgColor.hex;
+  const mode = bgMode();
+  bgColorBtn.hidden = mode !== 'color';
+  if (mode === 'white') preview.style.background = '#ffffff';
+  else if (mode === 'color') preview.style.background = bgColor.hex;
+  else preview.style.background = '';
+  const m = measure();
+  outInfo.textContent = '保存される画像の大きさ：約 ' + m.width + ' × ' + m.height + ' px';
+}
+
+function buildFontList() {
+  fontList.innerHTML = '';
+  FONTS.forEach((f, i) => {
+    const d = document.createElement('div');
+    d.className = 'font-item' + (i === fontIndex ? ' selected' : '');
+    d.textContent = f[0] + '（' + f[1] + '）';
+    d.addEventListener('click', () => {
+      fontIndex = i;
+      fontList.classList.remove('open');
+      render();
+      loadFont(i).then(render);
+    });
+    fontList.appendChild(d);
+  });
+}
+
+fontBtn.addEventListener('click', () => {
+  const open = !fontList.classList.contains('open');
+  if (open) buildFontList();
+  fontList.classList.toggle('open', open);
+  if (open) {
+    const cur = fontList.children[fontIndex];
+    if (cur) fontList.scrollTop = cur.offsetTop - 40;
+  }
+});
+
+/* カラーホイール */
+const picker = document.getElementById('picker');
+const pickerTitle = document.getElementById('pickerTitle');
+const wheel = document.getElementById('wheel');
+const wheelDot = document.getElementById('wheelDot');
+const bright = document.getElementById('bright');
+const brightDot = document.getElementById('brightDot');
+const pickerSwatch = document.getElementById('pickerSwatch');
+const hexInput = document.getElementById('hexInput');
+const cmykInputs = ['cInput', 'mInput', 'yInput', 'kInput'].map((id) => document.getElementById(id));
+
+function targetColor() {
+  return pickerTarget === 'text' ? textColor : bgColor;
+}
+function hsvToRgb(h, s, v) {
+  const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+  else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+  else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+  return [r + m, g + m, b + m];
+}
+function rgbToHex(a) {
+  return '#' + a.map((n) => Math.round(n * 255).toString(16).padStart(2, '0')).join('');
+}
+function renderPicker(fromInput) {
+  const col = targetColor();
+  const a = hsvToRgb(col.h, col.s, col.v);
+  col.hex = rgbToHex(a);
+  pickerSwatch.style.background = col.hex;
+  brightDot.style.background = col.hex;
+  if (fromInput !== 'hex') hexInput.value = col.hex;
+  const k = 1 - Math.max(a[0], a[1], a[2]);
+  const cmyk = k >= 1 ? [0, 0, 0, 1] : [(1 - a[0] - k) / (1 - k), (1 - a[1] - k) / (1 - k), (1 - a[2] - k) / (1 - k), k];
+  if (fromInput !== 'cmyk') cmykInputs.forEach((el, i) => { el.value = Math.round(cmyk[i] * 100); });
+  bright.style.background = 'linear-gradient(to right, #000, ' + rgbToHex(hsvToRgb(col.h, col.s, 1)) + ', #fff)';
+  const rad = (col.h - 90) * Math.PI / 180;
+  wheelDot.style.left = (50 + Math.cos(rad) * col.s * 50) + '%';
+  wheelDot.style.top = (50 + Math.sin(rad) * col.s * 50) + '%';
+  brightDot.style.left = (col.v * 100) + '%';
+  render();
+}
+function setColorFromRgb(r, g, b, src) {
+  const col = targetColor();
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  col.v = mx; col.s = mx === 0 ? 0 : d / mx;
+  if (d === 0) col.h = 0;
+  else if (mx === r) col.h = 60 * (((g - b) / d) % 6);
+  else if (mx === g) col.h = 60 * ((b - r) / d + 2);
+  else col.h = 60 * ((r - g) / d + 4);
+  col.h = (col.h + 360) % 360;
+  renderPicker(src);
+}
+function dragOn(el, fn) {
+  let on = false;
+  el.addEventListener('pointerdown', (e) => { on = true; el.setPointerCapture(e.pointerId); fn(e); });
+  el.addEventListener('pointermove', (e) => { if (on) fn(e); });
+  el.addEventListener('pointerup', () => { on = false; });
+}
+dragOn(wheel, (e) => {
+  const r = wheel.getBoundingClientRect();
+  const dx = (e.clientX - r.left) / r.width - 0.5;
+  const dy = (e.clientY - r.top) / r.height - 0.5;
+  const col = targetColor();
+  col.s = Math.min(1, Math.sqrt(dx * dx + dy * dy) * 2);
+  col.h = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360;
+  renderPicker();
+});
+dragOn(bright, (e) => {
+  const r = bright.getBoundingClientRect();
+  targetColor().v = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  renderPicker();
+});
+hexInput.addEventListener('change', () => {
+  const m = hexInput.value.trim().match(/^#?([0-9a-f]{6})$/i);
+  if (m) {
+    const n = parseInt(m[1], 16);
+    setColorFromRgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, 'hex');
+  } else {
+    renderPicker();
+  }
+});
+cmykInputs.forEach((el) => el.addEventListener('change', () => {
+  const vals = cmykInputs.map((i) => Math.min(100, Math.max(0, +i.value || 0)) / 100);
+  setColorFromRgb((1 - vals[0]) * (1 - vals[3]), (1 - vals[1]) * (1 - vals[3]), (1 - vals[2]) * (1 - vals[3]), 'cmyk');
+}));
+
+function openPicker(target) {
+  if (picker.classList.contains('open') && pickerTarget === target) {
+    picker.classList.remove('open');
+    return;
+  }
+  pickerTarget = target;
+  pickerTitle.textContent = target === 'text' ? '文字の色' : '背景の色';
+  picker.classList.add('open');
+  renderPicker();
+}
+textColorBtn.addEventListener('click', () => openPicker('text'));
+bgColorBtn.addEventListener('click', () => openPicker('bg'));
+
+[textEl, sizeEl, padEl, weightEl].forEach((el) => {
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+document.querySelectorAll('input[name="bgmode"]').forEach((r) => {
+  r.addEventListener('change', render);
+});
+
+/* 保存 */
+document.getElementById('save').addEventListener('click', async () => {
+  await loadFont(fontIndex);
+  const m = measure();
+  const canvas = document.createElement('canvas');
+  canvas.width = m.width;
+  canvas.height = m.height;
+  const ctx = canvas.getContext('2d');
+  const mode = bgMode();
+  if (mode !== 'alpha') {
+    ctx.fillStyle = mode === 'white' ? '#ffffff' : bgColor.hex;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.font = weightEl.value + ' ' + m.size + 'px "' + FONTS[fontIndex][0] + '", sans-serif';
+  ctx.fillStyle = textColor.hex;
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'center';
+  m.lines.forEach((line, i) => {
+    ctx.fillText(line, canvas.width / 2, m.pad + i * m.size * 1.25);
+  });
+  const type = mode === 'white' ? 'image/jpeg' : 'image/png';
+  const name = 'text.' + (mode === 'white' ? 'jpg' : 'png');
+  const blob = await new Promise((res) => canvas.toBlob(res, type, 0.92));
+  if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare) {
+    const file = new File([blob], name, { type });
+    if (navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (_) {}
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+});
+
+loadFont(fontIndex).then(render);
+render();
+</script>
+</body>
+</html>

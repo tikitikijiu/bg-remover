@@ -132,7 +132,9 @@
     .row { grid-template-columns: 1fr; gap: 18px; }
     .actions button { flex: 1 1 auto; }
     button, #save { width: 100%; text-align: center; }
-    figure img { max-height: 46vh; }
+    .cut-placeholder { color: var(--sub); font-size: 14px; }
+  [hidden] { display: none !important; }
+  figure img { max-height: 46vh; }
   }
   @font-face { font-family: "TitleFont"; src: url("../title-zh.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
   .logo { display: block; width: 56px; height: 56px; margin: 4px auto 10px; border-radius: 14px; }
@@ -286,8 +288,8 @@
         <figcaption id="origInfo"></figcaption>
       </figure>
       <figure>
-        <div class="label">结果将显示在这里</div>
-        <div class="frame checker"><img id="cut" alt="已删除背景的照片"></div>
+        <div class="label">无背景</div>
+        <div class="frame checker"><span id="cutPlaceholder" class="cut-placeholder">结果将显示在这里</span><img id="cut" alt="已删除背景的照片" hidden></div>
         <figcaption id="cutInfo"></figcaption>
       </figure>
     </div>
@@ -357,6 +359,7 @@ const fileInput = document.getElementById('file');
 const work = document.getElementById('work');
 const origImg = document.getElementById('orig');
 const cutImg = document.getElementById('cut');
+const cutPlaceholder = document.getElementById('cutPlaceholder');
 const origInfo = document.getElementById('origInfo');
 const cutInfo = document.getElementById('cutInfo');
 const runBtn = document.getElementById('run');
@@ -412,6 +415,8 @@ async function acceptFile(file) {
     sourceName = baseName(file.name);
     cutBlob = null;
     cutImg.removeAttribute('src');
+    cutImg.hidden = true;
+    cutPlaceholder.hidden = false;
     saveLink.hidden = true;
 
     origImg.src = URL.createObjectURL(sourceBlob);
@@ -479,6 +484,8 @@ runBtn.addEventListener('click', async () => {
     cutWidth = bitmap.width;
     cutHeight = bitmap.height;
     cutImg.src = URL.createObjectURL(result);
+    cutImg.hidden = false;
+    cutPlaceholder.hidden = true;
     cutInfo.textContent = cutWidth + '×' + cutHeight + ' ・ ' + fmtMB(result.size);
     setStatus('完成。请选择保存格式并保存。');
     refreshSaveLink();

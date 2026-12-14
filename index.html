@@ -3,13 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>背景を消す｜写真の背景を透明にする無料ツール</title>
-<meta name="description" content="写真を入れるだけで背景を透明に。透過PNGと白背景JPEGで保存できます。写真は端末の中だけで処理され、サーバーに送信しません。">
+<title>背景削除・透過PNG変換｜無料・登録不要の背景透過ツール</title>
+<meta name="description" content="写真を入れるだけで背景を削除して透過PNGに変換できる無料ツール。登録不要で、写真は端末の中だけで処理されサーバーに送信しません。白背景JPEGでの保存にも対応しています。">
 <meta name="theme-color" content="#6b8f71">
 <meta property="og:type" content="website">
-<meta property="og:title" content="背景を消す｜写真の背景を透明にする無料ツール">
-<meta property="og:description" content="写真を入れるだけで背景を透明に。透過PNGと白背景JPEGで保存。写真は端末の中だけで処理されます。">
-<meta name="twitter:card" content="summary">
+<meta property="og:title" content="背景削除・透過PNG変換｜無料・登録不要の背景透過ツール">
+<meta property="og:description" content="写真を入れるだけで背景を削除して透過PNGに変換できる無料ツール。登録不要で、写真は端末の中だけで処理されサーバーに送信しません。白背景JPEGでの保存にも対応しています。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://bg-remover-six-kohl.vercel.app/">
+<meta property="og:url" content="https://bg-remover-six-kohl.vercel.app/">
+<meta property="og:site_name" content="背景を消す">
+<meta property="og:image" content="https://bg-remover-six-kohl.vercel.app/og.jpg">
+<meta name="twitter:image" content="https://bg-remover-six-kohl.vercel.app/og.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "背景を消す",
+      "alternateName": "背景削除・透過PNG変換ツール",
+      "url": "https://bg-remover-six-kohl.vercel.app/",
+      "description": "写真を入れるだけで背景を削除して透過PNGに変換できる無料ツール。登録不要で、写真は端末の中だけで処理されサーバーに送信しません。白背景JPEGでの保存にも対応しています。",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "ja",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "YUZUNEKO"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "背景削除は無料ですか？登録は必要ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "無料で使えます。アカウント登録やログインは不要で、ページを開いて写真を選ぶだけです。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "写真がサーバーに送信されることはありますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ありません。背景の判定と透過処理は、お使いの端末のブラウザの中だけで行われます。初回のみ、判定用のデータを外部の配信元（CDN）から取得しますが、写真の内容が送られることはありません。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "保存できる形式は何ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "背景が透明な透過PNGと、白背景のJPEGの2種類です。透過PNGはデザインや資料への貼り付けに、白背景JPEGはフリマ出品や名刺など背景が白でよい場面に向いています。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "スマホでも使えますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "使えます。iPhoneやAndroidのブラウザで写真を選んで処理できます。ただしiPhoneのHEIC形式はブラウザによって読み込めない場合があるため、その際はJPEGかPNGに変換してお試しください。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "処理に時間がかかるのはなぜですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "初回だけ背景判定用のデータを読み込むため、回線が速ければ1分以内、遅い場合はそれ以上かかることがあります。2枚目からは速くなります。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "きれいに切り抜けない場合はありますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "髪の毛や、背景と似た色が重なる部分は輪郭が少し甘くなることがあります。被写体と背景の色の差が大きい写真ほど、きれいに仕上がります。"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236b8f71'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -153,6 +239,11 @@
   .sample { margin: 0 0 24px; }
   .sample img { width: 100%; height: auto; border-radius: 12px; display: block; }
   .sample-note { font-size: 12px; color: var(--sub); margin: 8px 0 0; text-align: center; }
+  .seo { margin-top: 36px; font-size: 14px; }
+  .seo h2 { font-size: 17px; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .seo h3 { font-size: 15px; margin: 20px 0 4px; }
+  .seo p { margin: 6px 0; }
+  .seo ol, .seo ul { padding-left: 1.3em; margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -202,6 +293,36 @@
     <!-- ここに <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
          と <ins class="adsbygoogle" ...></ins> を貼る -->
   </div>
+
+  <section class="seo">
+    <h2>使い方</h2>
+    <ol>
+      <li>上の枠に写真をドロップするか、「写真を選ぶ」から1枚選びます。</li>
+      <li>「背景を消す」を押します。初回だけ準備に時間がかかります（回線が速ければ1分以内）。</li>
+      <li>結果が出たら保存形式を選びます。透過PNGは背景が透明、白背景のJPEGはフリマや名刺向けです。</li>
+      <li>「保存する」を押すと、端末にダウンロードされます。</li>
+    </ol>
+    <h2>こんな用途に</h2>
+    <ul>
+      <li>フリマ・ネットショップの商品写真を白背景にそろえる</li>
+      <li>チラシ・資料・プレゼンに貼る素材を透過PNGで作る</li>
+      <li>SNSのアイコンや投稿画像の背景を透明にする</li>
+      <li>証明写真やプロフィール写真の背景を白にする</li>
+    </ul>
+    <h2>よくある質問</h2>
+    <h3>背景削除は無料ですか？登録は必要ですか？</h3>
+    <p>無料で使えます。アカウント登録やログインは不要で、ページを開いて写真を選ぶだけです。</p>
+    <h3>写真がサーバーに送信されることはありますか？</h3>
+    <p>ありません。背景の判定と透過処理は、お使いの端末のブラウザの中だけで行われます。初回のみ、判定用のデータを外部の配信元（CDN）から取得しますが、写真の内容が送られることはありません。</p>
+    <h3>保存できる形式は何ですか？</h3>
+    <p>背景が透明な透過PNGと、白背景のJPEGの2種類です。透過PNGはデザインや資料への貼り付けに、白背景JPEGはフリマ出品や名刺など背景が白でよい場面に向いています。</p>
+    <h3>スマホでも使えますか？</h3>
+    <p>使えます。iPhoneやAndroidのブラウザで写真を選んで処理できます。ただしiPhoneのHEIC形式はブラウザによって読み込めない場合があるため、その際はJPEGかPNGに変換してお試しください。</p>
+    <h3>処理に時間がかかるのはなぜですか？</h3>
+    <p>初回だけ背景判定用のデータを読み込むため、回線が速ければ1分以内、遅い場合はそれ以上かかることがあります。2枚目からは速くなります。</p>
+    <h3>きれいに切り抜けない場合はありますか？</h3>
+    <p>髪の毛や、背景と似た色が重なる部分は輪郭が少し甘くなることがあります。被写体と背景の色の差が大きい写真ほど、きれいに仕上がります。</p>
+  </section>
 
   <div class="note">
     <p>初回だけ、判定のためのデータを読み込むので時間がかかります（回線が速ければ1分以内）。2枚目からは速くなります。</p>

@@ -127,14 +127,16 @@
   }
   @media (max-width: 480px) {
     main { padding: 20px 14px calc(48px + env(safe-area-inset-bottom)); }
-    h1 { font-size: 20px; }
+    h1 { font-size: 26px; }
     .row { grid-template-columns: 1fr; gap: 18px; }
     .actions button { flex: 1 1 auto; }
     button, #save { width: 100%; text-align: center; }
     figure img { max-height: 46vh; }
   }
-  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .02em; }
-  .sub { color: var(--sub); font-size: 13px; margin: 0 0 22px; }
+  @font-face { font-family: "TitleFont"; src: url("../title-zh.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+  .logo { display: block; width: 56px; height: 56px; margin: 4px auto 10px; border-radius: 14px; }
+  h1 { font-family: "TitleFont", -apple-system, "Hiragino Sans", sans-serif; font-size: 32px; font-weight: 900; color: var(--accent); text-align: center; margin: 0 0 8px; letter-spacing: .08em; line-height: 1.3; }
+  .sub { color: var(--sub); font-size: 13px; margin: 0 0 22px; text-align: center; }
 
   .drop {
     border: 2px dashed var(--line);
@@ -258,7 +260,8 @@
 <body>
 <main>
   <nav class="lang"><a href="../" hreflang="ja">日本語</a> | <a href="../en/" hreflang="en">English</a> | <strong>中文</strong> | <a href="../ko/" hreflang="ko">한국어</a></nav>
-  <h1>免费删除背景并转换为PNG</h1>
+  <img class="logo" src="../favicon.svg" alt="" width="56" height="56">
+  <h1>免费背景删除工具</h1>
   <p class="sub">只需拖放或选择照片，即可让背景变透明。照片不会离开您的设备，只在浏览器中处理。</p>
   <div class="sample">
     <img src="../sample.webp" alt="背景从原图变为透明的变化" width="480" height="480">

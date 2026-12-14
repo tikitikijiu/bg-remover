@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>背景を消す｜写真の背景を透明にする無料ツール</title>
+<meta name="description" content="写真を入れるだけで背景を透明に。透過PNGと白背景JPEGで保存できます。写真は端末の中だけで処理され、サーバーに送信しません。">
+<meta name="theme-color" content="#6b8f71">
+<meta property="og:type" content="website">
+<meta property="og:title" content="背景を消す｜写真の背景を透明にする無料ツール">
+<meta property="og:description" content="写真を入れるだけで背景を透明に。透過PNGと白背景JPEGで保存。写真は端末の中だけで処理されます。">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236b8f71'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #2c2a28;
+    --sub: #7a736c;
+    --line: #e3ded8;
+    --bg: #faf8f5;
+    --accent: #6b8f71;
+    --accent-dark: #56775b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 20px calc(64px + env(safe-area-inset-bottom));
+  }
+  @media (max-width: 480px) {
+    main { padding: 20px 14px calc(48px + env(safe-area-inset-bottom)); }
+    h1 { font-size: 20px; }
+    .row { grid-template-columns: 1fr; gap: 18px; }
+    .actions button { flex: 1 1 auto; }
+    button, #save { width: 100%; text-align: center; }
+    figure img { max-height: 46vh; }
+  }
+  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .02em; }
+  .sub { color: var(--sub); font-size: 13px; margin: 0 0 22px; }
+
+  .drop {
+    border: 2px dashed var(--line);
+    border-radius: 14px;
+    background: #fff;
+    padding: 34px 20px;
+    text-align: center;
+    transition: border-color .15s, background .15s;
+  }
+  .drop.over { border-color: var(--accent); background: #f3f7f3; }
+  .drop p { margin: 0 0 14px; color: var(--sub); font-size: 14px; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 22px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:disabled { background: #c8c4bf; cursor: default; }
+  button.ghost {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 22px 0 16px;
+  }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+
+  figure { margin: 0; }
+  figure .frame {
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+  }
+  figure .frame.checker {
+    background:
+      linear-gradient(45deg, #e9e6e1 25%, transparent 25%, transparent 75%, #e9e6e1 75%),
+      linear-gradient(45deg, #e9e6e1 25%, #fff 25%, #fff 75%, #e9e6e1 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+  }
+  figure img { display: block; max-width: 100%; max-height: 320px; }
+  figcaption {
+    font-size: 12px;
+    color: var(--sub);
+    margin-top: 6px;
+    word-break: break-all;
+  }
+  .label { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+
+  .opts {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin: 6px 0 18px;
+    font-size: 14px;
+  }
+  .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  #status { font-size: 13px; color: var(--sub); min-height: 24px; margin: 14px 0 0; }
+  #status.error { color: #b23b2e; }
+
+  #save {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 13px 24px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  #save:hover { background: var(--accent-dark); }
+
+  .ad { margin: 28px 0 0; min-height: 0; text-align: center; }
+  .ad:empty { display: none; }
+
+  .note {
+    margin-top: 22px;
+    font-size: 12px;
+    color: var(--sub);
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .note p { margin: 4px 0; }
+  .note a { color: var(--accent-dark); }
+  .foot { margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>背景を消す</h1>
+  <p class="sub">写真を入れると、背景を透明にします。写真はこの端末の中だけで処理され、どこにも送られません。</p>
+
+  <div class="drop" id="drop">
+    <p>ここに写真をドロップ</p>
+    <button type="button" class="ghost" id="pick">写真を選ぶ</button>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+
+  <section id="work" hidden>
+    <div class="row">
+      <figure>
+        <div class="label">元の写真</div>
+        <div class="frame"><img id="orig" alt="元の写真"></div>
+        <figcaption id="origInfo"></figcaption>
+      </figure>
+      <figure>
+        <div class="label">背景なし</div>
+        <div class="frame checker"><img id="cut" alt="背景を消した写真"></div>
+        <figcaption id="cutInfo"></figcaption>
+      </figure>
+    </div>
+
+    <div class="opts">
+      <label><input type="radio" name="fmt" value="png" checked> 透過PNG</label>
+      <label><input type="radio" name="fmt" value="jpg"> 白背景のJPEG</label>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="run">背景を消す</button>
+      <button type="button" class="ghost" id="again">別の写真を選ぶ</button>
+    </div>
+    <p id="status"></p>
+    <a id="save" download hidden>保存する</a>
+  </section>
+
+  <!-- ▼ 広告枠（アドセンス審査が通ったら、下の div の中にコードを貼る。空のあいだは表示されません） -->
+  <div class="ad" id="ad-bottom">
+    <!-- ここに <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+         と <ins class="adsbygoogle" ...></ins> を貼る -->
+  </div>
+
+  <div class="note">
+    <p>初回だけ、判定のためのデータを読み込むので時間がかかります（回線が速ければ1分以内）。2枚目からは速くなります。</p>
+    <p>髪の毛や、背景と似た色が重なる部分は、輪郭が少し甘くなることがあります。</p>
+    <p>大きな写真は長辺4000pxに縮めてから処理します。</p>
+    <p class="foot"><a href="./about.html">使い方・運営者情報・プライバシーポリシー</a></p>
+  </div>
+</main>
+
+<script type="module">
+const CDN = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+const MAX_EDGE = 4000;
+
+const drop = document.getElementById('drop');
+const pick = document.getElementById('pick');
+const fileInput = document.getElementById('file');
+const work = document.getElementById('work');
+const origImg = document.getElementById('orig');
+const cutImg = document.getElementById('cut');
+const origInfo = document.getElementById('origInfo');
+const cutInfo = document.getElementById('cutInfo');
+const runBtn = document.getElementById('run');
+const statusEl = document.getElementById('status');
+const saveLink = document.getElementById('save');
+
+let sourceBlob = null;   // 処理にかける画像（必要なら縮小済み）
+let sourceName = 'photo';
+let cutBlob = null;      // 背景を消した PNG
+let cutWidth = 0;
+let cutHeight = 0;
+
+const fmtMB = (bytes) => (bytes / 1048576).toFixed(bytes < 1048576 ? 2 : 1) + 'MB';
+
+function setStatus(text, isError = false) {
+  statusEl.textContent = text;
+  statusEl.classList.toggle('error', isError);
+}
+
+function baseName(name) {
+  return (name || 'photo').replace(/\.[^.]+$/, '');
+}
+
+/* 画像を読み込み、長辺が上限を超えていれば縮小して Blob にする */
+async function prepare(file) {
+  const bitmap = await createImageBitmap(file);
+  const longEdge = Math.max(bitmap.width, bitmap.height);
+  if (longEdge <= MAX_EDGE) {
+    return { blob: file, width: bitmap.width, height: bitmap.height, scaled: false };
+  }
+  const ratio = MAX_EDGE / longEdge;
+  const w = Math.round(bitmap.width * ratio);
+  const h = Math.round(bitmap.height * ratio);
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+  const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+  return { blob, width: w, height: h, scaled: true };
+}
+
+async function acceptFile(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    setStatus('画像ファイルを選んでください。', true);
+    return;
+  }
+  setStatus('写真を読み込んでいます…');
+  try {
+    const prepared = await prepare(file);
+    sourceBlob = prepared.blob;
+    sourceName = baseName(file.name);
+    cutBlob = null;
+    cutImg.removeAttribute('src');
+    saveLink.hidden = true;
+
+    origImg.src = URL.createObjectURL(sourceBlob);
+    origInfo.textContent = file.name + ' ・ ' + prepared.width + '×' + prepared.height + ' ・ ' + fmtMB(sourceBlob.size)
+      + (prepared.scaled ? '（長辺4000pxに縮小）' : '');
+    cutInfo.textContent = 'まだ処理していません';
+    work.hidden = false;
+    drop.hidden = true;
+    runBtn.disabled = false;
+    setStatus('');
+    window.scrollTo({ top: work.offsetTop - 20, behavior: 'smooth' });
+  } catch (err) {
+    console.error(err);
+    setStatus('この写真は読み込めませんでした（iPhoneのHEICなど）。JPEGかPNGで試してください。', true);
+  }
+}
+
+drop.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  drop.classList.add('over');
+});
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', (e) => {
+  e.preventDefault();
+  drop.classList.remove('over');
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) acceptFile(file);
+});
+pick.addEventListener('click', () => fileInput.click());
+document.getElementById('again').addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => {
+  if (fileInput.files && fileInput.files[0]) acceptFile(fileInput.files[0]);
+});
+
+let remover = null;
+async function getRemover() {
+  if (!remover) {
+    setStatus('初回の準備をしています（データを読み込み中）…');
+    remover = await import(CDN);
+  }
+  return remover;
+}
+
+runBtn.addEventListener('click', async () => {
+  if (!sourceBlob) return;
+  runBtn.disabled = true;
+  saveLink.hidden = true;
+  cutInfo.textContent = '';
+  setStatus('背景を判定しています…');
+
+  try {
+    const { removeBackground } = await getRemover();
+    const result = await removeBackground(sourceBlob, {
+      model: 'isnet_quint8',
+      output: { format: 'image/png' },
+      progress: (key, current, total) => {
+        if (!total) return;
+        const pct = Math.min(100, Math.round((current / total) * 100));
+        setStatus('準備しています… ' + pct + '%');
+      }
+    });
+
+    cutBlob = result;
+    const bitmap = await createImageBitmap(result);
+    cutWidth = bitmap.width;
+    cutHeight = bitmap.height;
+    cutImg.src = URL.createObjectURL(result);
+    cutInfo.textContent = cutWidth + '×' + cutHeight + ' ・ ' + fmtMB(result.size);
+    setStatus('できました。保存の形式を選んで保存してください。');
+    refreshSaveLink();
+  } catch (err) {
+    console.error(err);
+    setStatus('処理できませんでした。回線が切れているか、対応していない形式かもしれません。', true);
+  } finally {
+    runBtn.disabled = false;
+  }
+});
+
+/* 保存リンク（透過PNG / 白背景JPEG）を作り直す */
+async function refreshSaveLink() {
+  if (!cutBlob) return;
+  const fmt = document.querySelector('input[name="fmt"]:checked').value;
+
+  if (fmt === 'png') {
+    if (saveLink.dataset.url) URL.revokeObjectURL(saveLink.dataset.url);
+    const url = URL.createObjectURL(cutBlob);
+    saveLink.dataset.url = url;
+    saveLink.href = url;
+    saveLink.download = sourceName + '_背景なし.png';
+    saveLink.hidden = false;
+    return;
+  }
+
+  const bitmap = await createImageBitmap(cutBlob);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0);
+  const jpg = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
+  if (saveLink.dataset.url) URL.revokeObjectURL(saveLink.dataset.url);
+  const url = URL.createObjectURL(jpg);
+  saveLink.dataset.url = url;
+  saveLink.href = url;
+  saveLink.download = sourceName + '_白背景.jpg';
+  saveLink.hidden = false;
+}
+
+document.querySelectorAll('input[name="fmt"]').forEach((el) => {
+  el.addEventListener('change', refreshSaveLink);
+});
+
+/* 別の写真を選び直す */
+window.addEventListener('paste', (e) => {
+  const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+  if (item) acceptFile(item.getAsFile());
+});
+</script>
+</body>
+</html>

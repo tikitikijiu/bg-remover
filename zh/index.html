@@ -245,6 +245,8 @@
   .foot { margin-top: 10px; }
   .sample { margin: 0 0 24px; }
   .sample img { width: 100%; height: auto; border-radius: 12px; display: block; }
+  .sp-br { display: none; }
+  @media (max-width: 480px) { .sp-br { display: inline; } }
   .sample-note { font-size: 12px; color: var(--sub); margin: 8px 0 0; text-align: center; }
   .seo { margin-top: 36px; font-size: 14px; }
   .seo h2 { font-size: 17px; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 10px; }
@@ -265,7 +267,7 @@
   <p class="sub">只需拖放或选择照片，<br>即可让背景变透明。<br>照片不会离开您的设备，只在浏览器中处理。</p>
   <div class="sample">
     <img id="sample-img" src="../sample.webp" style="cursor:pointer" alt="背景从原图变为透明的变化" width="480" height="480">
-    <p class="sample-note">只需放入照片，背景就会变透明。（点击图片重新播放）</p>
+    <p class="sample-note">只需放入照片，背景就会变透明。<br class="sp-br">（点击图片重新播放）</p>
   </div>
 
   <div class="drop" id="drop">

@@ -133,7 +133,9 @@
     .row { grid-template-columns: 1fr; gap: 18px; }
     .actions button { flex: 1 1 auto; }
     button, #save { width: 100%; text-align: center; }
-    figure img { max-height: 46vh; }
+    .cut-placeholder { color: var(--sub); font-size: 14px; }
+  [hidden] { display: none !important; }
+  figure img { max-height: 46vh; }
   }
   @font-face { font-family: "TitleFont"; src: url("./title-ja.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
   .logo { display: block; width: 56px; height: 56px; margin: 4px auto 10px; border-radius: 14px; }
@@ -287,8 +289,8 @@
         <figcaption id="origInfo"></figcaption>
       </figure>
       <figure>
-        <div class="label">こちらに表示されます</div>
-        <div class="frame checker"><img id="cut" alt="背景を消した写真"></div>
+        <div class="label">背景なし</div>
+        <div class="frame checker"><span id="cutPlaceholder" class="cut-placeholder">こちらに表示されます</span><img id="cut" alt="背景を消した写真" hidden></div>
         <figcaption id="cutInfo"></figcaption>
       </figure>
     </div>
@@ -361,6 +363,7 @@ const fileInput = document.getElementById('file');
 const work = document.getElementById('work');
 const origImg = document.getElementById('orig');
 const cutImg = document.getElementById('cut');
+const cutPlaceholder = document.getElementById('cutPlaceholder');
 const origInfo = document.getElementById('origInfo');
 const cutInfo = document.getElementById('cutInfo');
 const runBtn = document.getElementById('run');
@@ -416,6 +419,8 @@ async function acceptFile(file) {
     sourceName = baseName(file.name);
     cutBlob = null;
     cutImg.removeAttribute('src');
+    cutImg.hidden = true;
+    cutPlaceholder.hidden = false;
     saveLink.hidden = true;
 
     origImg.src = URL.createObjectURL(sourceBlob);
@@ -483,6 +488,8 @@ runBtn.addEventListener('click', async () => {
     cutWidth = bitmap.width;
     cutHeight = bitmap.height;
     cutImg.src = URL.createObjectURL(result);
+    cutImg.hidden = false;
+    cutPlaceholder.hidden = true;
     cutInfo.textContent = cutWidth + '×' + cutHeight + ' ・ ' + fmtMB(result.size);
     setStatus('できました。保存の形式を選んで保存してください。');
     refreshSaveLink();

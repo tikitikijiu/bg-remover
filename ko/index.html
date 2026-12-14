@@ -529,6 +529,7 @@ async function refreshSaveLink() {
 /* スマホでは共有シート経由で写真アプリに保存できるようにする */
 saveLink.addEventListener('click', async (e) => {
   if (!saveBlob || !navigator.canShare) return;
+  if (!window.matchMedia('(pointer: coarse)').matches) return;
   const file = new File([saveBlob], saveName, { type: saveBlob.type });
   if (!navigator.canShare({ files: [file] })) return;
   e.preventDefault();

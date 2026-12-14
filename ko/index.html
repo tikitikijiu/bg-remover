@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>배경 제거·투명 PNG 변환｜무료·가입 불필요 배경 투명 도구</title>
+<meta name="description" content="사진을 넣기만 하면 배경을 제거해 투명 PNG로 변환하는 무료 도구입니다. 가입이 필요 없고 사진은 기기 안에서만 처리되며 서버로 전송되지 않습니다. 흰 배경 JPEG 저장도 지원합니다.">
+<meta name="theme-color" content="#6b8f71">
+<meta property="og:type" content="website">
+<meta property="og:title" content="배경 제거·투명 PNG 변환｜무료·가입 불필요 배경 투명 도구">
+<meta property="og:description" content="사진을 넣기만 하면 배경을 제거해 투명 PNG로 변환하는 무료 도구입니다. 가입이 필요 없고 사진은 기기 안에서만 처리되며 서버로 전송되지 않습니다. 흰 배경 JPEG 저장도 지원합니다.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="ja" href="https://bg-remover-six-kohl.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://bg-remover-six-kohl.vercel.app/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://bg-remover-six-kohl.vercel.app/zh/">
+<link rel="alternate" hreflang="ko" href="https://bg-remover-six-kohl.vercel.app/ko/">
+<link rel="alternate" hreflang="x-default" href="https://bg-remover-six-kohl.vercel.app/">
+<link rel="canonical" href="https://bg-remover-six-kohl.vercel.app/ko/">
+<meta property="og:url" content="https://bg-remover-six-kohl.vercel.app/ko/">
+<meta property="og:site_name" content="배경 지우기">
+<meta property="og:image" content="https://bg-remover-six-kohl.vercel.app/og.jpg">
+<meta name="twitter:image" content="https://bg-remover-six-kohl.vercel.app/og.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "배경 지우기",
+      "alternateName": "배경 제거·투명 PNG 변환 도구",
+      "url": "https://bg-remover-six-kohl.vercel.app/ko/",
+      "description": "사진을 넣기만 하면 배경을 제거해 투명 PNG로 변환하는 무료 도구입니다. 가입이 필요 없고 사진은 기기 안에서만 처리되며 서버로 전송되지 않습니다. 흰 배경 JPEG 저장도 지원합니다.",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": "ko",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "YUZUNEKO"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "배경 제거는 무료인가요? 가입이 필요한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "무료로 사용할 수 있습니다. 계정 가입이나 로그인은 필요 없고, 페이지를 열어 사진을 고르기만 하면 됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "사진이 서버로 전송되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 배경 판정과 투명 처리는 사용 중인 기기의 브라우저 안에서만 이루어집니다. 처음에만 판정 데이터를 외부 CDN에서 가져오지만, 사진 내용이 전송되지는 않습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "저장할 수 있는 형식은 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "배경이 투명한 투명 PNG와 흰 배경 JPEG 두 가지입니다. 투명 PNG는 디자인·자료에 붙이기에, 흰 배경 JPEG는 중고거래 출품이나 명함처럼 흰 배경이 좋은 경우에 적합합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "스마트폰에서도 쓸 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네, iPhone과 Android 브라우저에서 사진을 골라 처리할 수 있습니다. 다만 iPhone의 HEIC 형식은 브라우저에 따라 읽지 못할 수 있으니, 그럴 때는 JPEG나 PNG로 변환해 시도해 주세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "처리에 시간이 걸리는 이유는 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "처음에만 배경 판정 데이터를 불러오기 때문입니다. 빠른 회선이면 1분 이내, 느리면 더 걸릴 수 있습니다. 두 번째 사진부터는 빨라집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "깔끔하게 오려지지 않는 경우가 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "머리카락이나 배경과 비슷한 색이 겹치는 부분은 윤곽이 조금 부드러워질 수 있습니다. 피사체와 배경의 색 차이가 큰 사진일수록 깔끔하게 완성됩니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236b8f71'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #2c2a28;
+    --sub: #7a736c;
+    --line: #e3ded8;
+    --bg: #faf8f5;
+    --accent: #6b8f71;
+    --accent-dark: #56775b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 28px 20px calc(64px + env(safe-area-inset-bottom));
+  }
+  @media (max-width: 480px) {
+    main { padding: 20px 14px calc(48px + env(safe-area-inset-bottom)); }
+    h1 { font-size: 20px; }
+    .row { grid-template-columns: 1fr; gap: 18px; }
+    .actions button { flex: 1 1 auto; }
+    button, #save { width: 100%; text-align: center; }
+    figure img { max-height: 46vh; }
+  }
+  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .02em; }
+  .sub { color: var(--sub); font-size: 13px; margin: 0 0 22px; }
+
+  .drop {
+    border: 2px dashed var(--line);
+    border-radius: 14px;
+    background: #fff;
+    padding: 34px 20px;
+    text-align: center;
+    transition: border-color .15s, background .15s;
+  }
+  .drop.over { border-color: var(--accent); background: #f3f7f3; }
+  .drop p { margin: 0 0 14px; color: var(--sub); font-size: 14px; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 22px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:disabled { background: #c8c4bf; cursor: default; }
+  button.ghost {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 22px 0 16px;
+  }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+
+  figure { margin: 0; }
+  figure .frame {
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+  }
+  figure .frame.checker {
+    background:
+      linear-gradient(45deg, #e9e6e1 25%, transparent 25%, transparent 75%, #e9e6e1 75%),
+      linear-gradient(45deg, #e9e6e1 25%, #fff 25%, #fff 75%, #e9e6e1 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+  }
+  figure img { display: block; max-width: 100%; max-height: 320px; }
+  figcaption {
+    font-size: 12px;
+    color: var(--sub);
+    margin-top: 6px;
+    word-break: break-all;
+  }
+  .label { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+
+  .opts {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin: 6px 0 18px;
+    font-size: 14px;
+  }
+  .opts label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  #status { font-size: 13px; color: var(--sub); min-height: 24px; margin: 14px 0 0; }
+  #status.error { color: #b23b2e; }
+
+  #save {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 13px 24px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  #save:hover { background: var(--accent-dark); }
+
+  .ad { margin: 28px 0 0; min-height: 0; text-align: center; }
+  .ad:empty { display: none; }
+
+  .note {
+    margin-top: 22px;
+    font-size: 12px;
+    color: var(--sub);
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  .note p { margin: 4px 0; }
+  .note a { color: var(--accent-dark); }
+  .foot { margin-top: 10px; }
+  .sample { margin: 0 0 24px; }
+  .sample img { width: 100%; height: auto; border-radius: 12px; display: block; }
+  .sample-note { font-size: 12px; color: var(--sub); margin: 8px 0 0; text-align: center; }
+  .seo { margin-top: 36px; font-size: 14px; }
+  .seo h2 { font-size: 17px; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .seo h3 { font-size: 15px; margin: 20px 0 4px; }
+  .seo p { margin: 6px 0; }
+  .seo ol, .seo ul { padding-left: 1.3em; margin: 6px 0; }
+  .lang { text-align: right; font-size: 13px; margin: 0 0 12px; color: var(--sub); }
+  .lang a { color: var(--accent-dark); text-decoration: none; }
+  .lang a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <nav class="lang"><a href="../" hreflang="ja">日本語</a> | <a href="../en/" hreflang="en">English</a> | <a href="../zh/" hreflang="zh-Hans">中文</a> | <strong>한국어</strong></nav>
+  <h1>배경을 제거하고 PNG로 변환합니다</h1>
+  <p class="sub">사진을 넣으면 배경이 투명해집니다. 사진은 이 기기 안에서만 처리되며 어디에도 전송되지 않습니다.</p>
+  <div class="sample">
+    <img src="../sample.webp" alt="배경이 원본에서 투명으로 바뀌는 모습" width="480" height="480">
+    <p class="sample-note">사진을 넣기만 하면 배경이 투명해집니다.</p>
+  </div>
+
+  <div class="drop" id="drop">
+    <p>여기에 사진을 드롭</p>
+    <button type="button" class="ghost" id="pick">사진 선택</button>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+
+  <section id="work" hidden>
+    <div class="row">
+      <figure>
+        <div class="label">원본 사진</div>
+        <div class="frame"><img id="orig" alt="원본 사진"></div>
+        <figcaption id="origInfo"></figcaption>
+      </figure>
+      <figure>
+        <div class="label">배경 없음</div>
+        <div class="frame checker"><img id="cut" alt="배경을 지운 사진"></div>
+        <figcaption id="cutInfo"></figcaption>
+      </figure>
+    </div>
+
+    <div class="opts">
+      <label><input type="radio" name="fmt" value="png" checked> 투명 PNG</label>
+      <label><input type="radio" name="fmt" value="jpg"> 흰 배경 JPEG</label>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="run">배경 지우기</button>
+      <button type="button" class="ghost" id="again">다른 사진 선택</button>
+    </div>
+    <p id="status"></p>
+    <a id="save" download hidden>저장</a>
+  </section>
+
+    <div class="ad" id="ad-bottom">
+      </div>
+
+  <section class="seo">
+    <h2>사용 방법</h2>
+    <ol>
+      <li>위 상자에 사진을 드롭하거나 「사진 선택」에서 한 장을 고릅니다.</li>
+      <li>「배경 지우기」를 누릅니다. 처음에만 준비 시간이 걸립니다(빠른 회선이면 1분 이내).</li>
+      <li>결과가 나오면 저장 형식을 고릅니다. 투명 PNG는 배경이 투명하고, 흰 배경 JPEG는 중고거래·명함에 좋습니다.</li>
+      <li>「저장」을 누르면 기기에 다운로드됩니다.</li>
+    </ol>
+    <h2>이런 용도에</h2>
+    <ul>
+      <li>중고거래·온라인숍 상품 사진을 흰 배경으로 통일</li>
+      <li>전단·자료·프레젠테이션에 붙일 투명 PNG 소재 제작</li>
+      <li>SNS 아이콘과 게시물 이미지의 배경을 투명하게</li>
+      <li>증명사진·프로필 사진의 배경을 희게</li>
+    </ul>
+    <h2>자주 묻는 질문</h2>
+    <h3>배경 제거는 무료인가요? 가입이 필요한가요?</h3>
+    <p>무료로 사용할 수 있습니다. 계정 가입이나 로그인은 필요 없고, 페이지를 열어 사진을 고르기만 하면 됩니다.</p>
+    <h3>사진이 서버로 전송되나요?</h3>
+    <p>아니요. 배경 판정과 투명 처리는 사용 중인 기기의 브라우저 안에서만 이루어집니다. 처음에만 판정 데이터를 외부 CDN에서 가져오지만, 사진 내용이 전송되지는 않습니다.</p>
+    <h3>저장할 수 있는 형식은 무엇인가요?</h3>
+    <p>배경이 투명한 투명 PNG와 흰 배경 JPEG 두 가지입니다. 투명 PNG는 디자인·자료에 붙이기에, 흰 배경 JPEG는 중고거래 출품이나 명함처럼 흰 배경이 좋은 경우에 적합합니다.</p>
+    <h3>스마트폰에서도 쓸 수 있나요?</h3>
+    <p>네, iPhone과 Android 브라우저에서 사진을 골라 처리할 수 있습니다. 다만 iPhone의 HEIC 형식은 브라우저에 따라 읽지 못할 수 있으니, 그럴 때는 JPEG나 PNG로 변환해 시도해 주세요.</p>
+    <h3>처리에 시간이 걸리는 이유는 무엇인가요?</h3>
+    <p>처음에만 배경 판정 데이터를 불러오기 때문입니다. 빠른 회선이면 1분 이내, 느리면 더 걸릴 수 있습니다. 두 번째 사진부터는 빨라집니다.</p>
+    <h3>깔끔하게 오려지지 않는 경우가 있나요?</h3>
+    <p>머리카락이나 배경과 비슷한 색이 겹치는 부분은 윤곽이 조금 부드러워질 수 있습니다. 피사체와 배경의 색 차이가 큰 사진일수록 깔끔하게 완성됩니다.</p>
+  </section>
+
+  <div class="note">
+    <p>처음에만 판정 데이터를 불러오므로 시간이 걸립니다(빠른 회선이면 1분 이내). 두 번째 사진부터는 빨라집니다.</p>
+    <p>머리카락이나 배경과 비슷한 색이 겹치는 부분은 윤곽이 조금 부드러워질 수 있습니다.</p>
+    <p>큰 사진은 긴 변 4000px로 줄인 뒤 처리합니다.</p>
+    <p class="foot"><a href="../about.html">사용 방법·운영자 정보·개인정보처리방침(일본어)</a></p>
+  </div>
+</main>
+
+<script type="module">
+const CDN = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+const MAX_EDGE = 4000;
+
+const drop = document.getElementById('drop');
+const pick = document.getElementById('pick');
+const fileInput = document.getElementById('file');
+const work = document.getElementById('work');
+const origImg = document.getElementById('orig');
+const cutImg = document.getElementById('cut');
+const origInfo = document.getElementById('origInfo');
+const cutInfo = document.getElementById('cutInfo');
+const runBtn = document.getElementById('run');
+const statusEl = document.getElementById('status');
+const saveLink = document.getElementById('save');
+
+let sourceBlob = null;   
+let sourceName = 'photo';
+let cutBlob = null;      
+let cutWidth = 0;
+let cutHeight = 0;
+
+const fmtMB = (bytes) => (bytes / 1048576).toFixed(bytes < 1048576 ? 2 : 1) + 'MB';
+
+function setStatus(text, isError = false) {
+  statusEl.textContent = text;
+  statusEl.classList.toggle('error', isError);
+}
+
+function baseName(name) {
+  return (name || 'photo').replace(/\.[^.]+$/, '');
+}
+
+
+async function prepare(file) {
+  const bitmap = await createImageBitmap(file);
+  const longEdge = Math.max(bitmap.width, bitmap.height);
+  if (longEdge <= MAX_EDGE) {
+    return { blob: file, width: bitmap.width, height: bitmap.height, scaled: false };
+  }
+  const ratio = MAX_EDGE / longEdge;
+  const w = Math.round(bitmap.width * ratio);
+  const h = Math.round(bitmap.height * ratio);
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+  const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+  return { blob, width: w, height: h, scaled: true };
+}
+
+async function acceptFile(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    setStatus('이미지 파일을 선택해 주세요.', true);
+    return;
+  }
+  setStatus('사진을 읽는 중…');
+  try {
+    const prepared = await prepare(file);
+    sourceBlob = prepared.blob;
+    sourceName = baseName(file.name);
+    cutBlob = null;
+    cutImg.removeAttribute('src');
+    saveLink.hidden = true;
+
+    origImg.src = URL.createObjectURL(sourceBlob);
+    origInfo.textContent = file.name + ' ・ ' + prepared.width + '×' + prepared.height + ' ・ ' + fmtMB(sourceBlob.size)
+      + (prepared.scaled ? '(긴 변 4000px로 축소)' : '');
+    cutInfo.textContent = '아직 처리하지 않았습니다';
+    work.hidden = false;
+    drop.hidden = true;
+    runBtn.disabled = false;
+    setStatus('');
+    window.scrollTo({ top: work.offsetTop - 20, behavior: 'smooth' });
+  } catch (err) {
+    console.error(err);
+    setStatus('이 사진을 읽을 수 없었습니다(iPhone HEIC 등). JPEG나 PNG로 시도해 주세요.', true);
+  }
+}
+
+drop.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  drop.classList.add('over');
+});
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', (e) => {
+  e.preventDefault();
+  drop.classList.remove('over');
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (file) acceptFile(file);
+});
+pick.addEventListener('click', () => fileInput.click());
+document.getElementById('again').addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => {
+  if (fileInput.files && fileInput.files[0]) acceptFile(fileInput.files[0]);
+});
+
+let remover = null;
+async function getRemover() {
+  if (!remover) {
+    setStatus('처음 준비 중입니다(데이터 불러오는 중)…');
+    remover = await import(CDN);
+  }
+  return remover;
+}
+
+runBtn.addEventListener('click', async () => {
+  if (!sourceBlob) return;
+  runBtn.disabled = true;
+  saveLink.hidden = true;
+  cutInfo.textContent = '';
+  setStatus('배경을 판정하는 중…');
+
+  try {
+    const { removeBackground } = await getRemover();
+    const result = await removeBackground(sourceBlob, {
+      model: 'isnet_quint8',
+      output: { format: 'image/png' },
+      progress: (key, current, total) => {
+        if (!total) return;
+        const pct = Math.min(100, Math.round((current / total) * 100));
+        setStatus('준비 중… ' + pct + '%');
+      }
+    });
+
+    cutBlob = result;
+    const bitmap = await createImageBitmap(result);
+    cutWidth = bitmap.width;
+    cutHeight = bitmap.height;
+    cutImg.src = URL.createObjectURL(result);
+    cutInfo.textContent = cutWidth + '×' + cutHeight + ' ・ ' + fmtMB(result.size);
+    setStatus('완성했습니다. 저장 형식을 골라 저장해 주세요.');
+    refreshSaveLink();
+  } catch (err) {
+    console.error(err);
+    setStatus('처리하지 못했습니다. 회선이 끊겼거나 지원하지 않는 형식일 수 있습니다.', true);
+  } finally {
+    runBtn.disabled = false;
+  }
+});
+
+
+async function refreshSaveLink() {
+  if (!cutBlob) return;
+  const fmt = document.querySelector('input[name="fmt"]:checked').value;
+
+  if (fmt === 'png') {
+    if (saveLink.dataset.url) URL.revokeObjectURL(saveLink.dataset.url);
+    const url = URL.createObjectURL(cutBlob);
+    saveLink.dataset.url = url;
+    saveLink.href = url;
+    saveLink.download = sourceName + '_배경없음.png';
+    saveLink.hidden = false;
+    return;
+  }
+
+  const bitmap = await createImageBitmap(cutBlob);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0);
+  const jpg = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
+  if (saveLink.dataset.url) URL.revokeObjectURL(saveLink.dataset.url);
+  const url = URL.createObjectURL(jpg);
+  saveLink.dataset.url = url;
+  saveLink.href = url;
+  saveLink.download = sourceName + '_白背景.jpg';
+  saveLink.hidden = false;
+}
+
+document.querySelectorAll('input[name="fmt"]').forEach((el) => {
+  el.addEventListener('change', refreshSaveLink);
+});
+
+
+window.addEventListener('paste', (e) => {
+  const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+  if (item) acceptFile(item.getAsFile());
+});
+</script>
+</body>
+</html>

@@ -264,8 +264,8 @@
   <h1>Free Background Removal Tool</h1>
   <p class="sub">Drag &amp; drop a photo, or just choose one, to make its background transparent. Your photo never leaves your device and is processed only in your browser.</p>
   <div class="sample">
-    <img src="../sample.webp" alt="Background changing from original to transparent" width="480" height="480">
-    <p class="sample-note">Just add a photo and the background becomes transparent.</p>
+    <img id="sample-img" src="../sample.webp" style="cursor:pointer" alt="Background changing from original to transparent" width="480" height="480">
+    <p class="sample-note">Just add a photo and the background becomes transparent. (Click the image to replay)</p>
   </div>
 
   <div class="drop" id="drop">
@@ -524,6 +524,18 @@ window.addEventListener('paste', (e) => {
   const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
   if (item) acceptFile(item.getAsFile());
 });
+</script>
+<script>
+(function () {
+  var img = document.getElementById("sample-img");
+  if (!img) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    img.src = "../sample-poster.webp";
+  }
+  img.addEventListener("click", function () {
+    img.src = "../sample.webp?r=" + Date.now();
+  });
+})();
 </script>
 </body>
 </html>

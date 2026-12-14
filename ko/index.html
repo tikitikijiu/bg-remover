@@ -245,6 +245,8 @@
   .foot { margin-top: 10px; }
   .sample { margin: 0 0 24px; }
   .sample img { width: 100%; height: auto; border-radius: 12px; display: block; }
+  .sp-br { display: none; }
+  @media (max-width: 480px) { .sp-br { display: inline; } }
   .sample-note { font-size: 12px; color: var(--sub); margin: 8px 0 0; text-align: center; }
   .seo { margin-top: 36px; font-size: 14px; }
   .seo h2 { font-size: 17px; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 10px; }
@@ -265,7 +267,7 @@
   <p class="sub">사진을 드래그 앤 드롭하거나<br>선택하기만 하면 배경을 투명하게 만들 수 있습니다.<br>사진은 기기를 벗어나지 않고 브라우저 안에서만 처리됩니다.</p>
   <div class="sample">
     <img id="sample-img" src="../sample.webp" style="cursor:pointer" alt="배경이 원본에서 투명으로 바뀌는 모습" width="480" height="480">
-    <p class="sample-note">사진을 넣기만 하면 배경이 투명해집니다. (이미지를 클릭하면 다시 재생)</p>
+    <p class="sample-note">사진을 넣기만 하면 배경이 투명해집니다. <br class="sp-br">(이미지를 클릭하면 다시 재생)</p>
   </div>
 
   <div class="drop" id="drop">

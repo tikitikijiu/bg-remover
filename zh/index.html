@@ -360,6 +360,8 @@ const cutInfo = document.getElementById('cutInfo');
 const runBtn = document.getElementById('run');
 const statusEl = document.getElementById('status');
 const saveLink = document.getElementById('save');
+let saveBlob = null;
+let saveName = '';
 
 let sourceBlob = null;   
 let sourceName = 'photo';
@@ -497,6 +499,8 @@ async function refreshSaveLink() {
     saveLink.dataset.url = url;
     saveLink.href = url;
     saveLink.download = sourceName + '_无背景.png';
+    saveBlob = cutBlob;
+    saveName = saveLink.download;
     saveLink.hidden = false;
     return;
   }
@@ -515,8 +519,19 @@ async function refreshSaveLink() {
   saveLink.dataset.url = url;
   saveLink.href = url;
   saveLink.download = sourceName + '_白背景.jpg';
+  saveBlob = jpg;
+  saveName = saveLink.download;
   saveLink.hidden = false;
 }
+
+/* スマホでは共有シート経由で写真アプリに保存できるようにする */
+saveLink.addEventListener('click', async (e) => {
+  if (!saveBlob || !navigator.canShare) return;
+  const file = new File([saveBlob], saveName, { type: saveBlob.type });
+  if (!navigator.canShare({ files: [file] })) return;
+  e.preventDefault();
+  try { await navigator.share({ files: [file] }); } catch (_) {}
+});
 
 document.querySelectorAll('input[name="fmt"]').forEach((el) => {
   el.addEventListener('change', refreshSaveLink);

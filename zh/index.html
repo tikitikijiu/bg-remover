@@ -264,8 +264,8 @@
   <h1>免费背景删除工具</h1>
   <p class="sub">只需拖放或选择照片，即可让背景变透明。照片不会离开您的设备，只在浏览器中处理。</p>
   <div class="sample">
-    <img src="../sample.webp" alt="背景从原图变为透明的变化" width="480" height="480">
-    <p class="sample-note">只需放入照片，背景就会变透明。</p>
+    <img id="sample-img" src="../sample.webp" style="cursor:pointer" alt="背景从原图变为透明的变化" width="480" height="480">
+    <p class="sample-note">只需放入照片，背景就会变透明。（点击图片重新播放）</p>
   </div>
 
   <div class="drop" id="drop">
@@ -524,6 +524,18 @@ window.addEventListener('paste', (e) => {
   const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
   if (item) acceptFile(item.getAsFile());
 });
+</script>
+<script>
+(function () {
+  var img = document.getElementById("sample-img");
+  if (!img) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    img.src = "../sample-poster.webp";
+  }
+  img.addEventListener("click", function () {
+    img.src = "../sample.webp?r=" + Date.now();
+  });
+})();
 </script>
 </body>
 </html>

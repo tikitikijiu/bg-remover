@@ -150,12 +150,19 @@
   .note p { margin: 4px 0; }
   .note a { color: var(--accent-dark); }
   .foot { margin-top: 10px; }
+  .sample { margin: 0 0 24px; }
+  .sample img { width: 100%; height: auto; border-radius: 12px; display: block; }
+  .sample-note { font-size: 12px; color: var(--sub); margin: 8px 0 0; text-align: center; }
 </style>
 </head>
 <body>
 <main>
   <h1>背景を消す</h1>
   <p class="sub">写真を入れると、背景を透明にします。写真はこの端末の中だけで処理され、どこにも送られません。</p>
+  <div class="sample">
+    <img src="./sample.webp" alt="背景ありから背景なしへの変化" width="480" height="480">
+    <p class="sample-note">写真を入れるだけで、背景が透明になります。</p>
+  </div>
 
   <div class="drop" id="drop">
     <p>ここに写真をドロップ</p>

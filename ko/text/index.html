@@ -131,7 +131,7 @@
   <img class="logo" src="../../favicon.svg" alt="" width="56" height="56">
   <h1>글자 이미지 메이커</h1>
   <p class="sub">좋아하는 글꼴로 글자를 이미지로 만들 수 있습니다.<br>색상과 크기를 골라 저장하세요.</p>
-  <p class="nav"><a href="../">배경 제거 도구는 여기</a></p>
+  <p class="nav"><a href="../">배경 제거 도구는 여기</a>　<a href="../board/">레이아웃 메이커는 여기</a></p>
 
   <textarea id="text" rows="3" placeholder="Text">다람쥐 헌 쳇바퀴에 타고파</textarea>
 
@@ -187,6 +187,7 @@
   </div>
 
   <button type="button" id="save">저장하기</button>
+  <button type="button" id="toBoard" style="display:block;width:100%;max-width:320px;margin:10px auto 0;padding:12px;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit">레이아웃에 올리기</button>
   <p class="save-note">휴대폰에서 투명 PNG 그대로 남기려면 「저장하기」→ 공유 시트에서 「파일에 저장」을 선택하세요. 「이미지 저장」은 흰 배경이 됩니다.</p>
 
   <section class="seo">
@@ -493,6 +494,26 @@ document.getElementById('save').addEventListener('click', async () => {
 textEl.addEventListener('focus', () => textEl.select());
 loadFont(fontIndex).then(render);
 render();
+
+document.getElementById('toBoard').addEventListener('click', async () => {
+  const db = await new Promise((res, rej) => {
+    const r = indexedDB.open('daishi-maker', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const inbox = await new Promise((res) => {
+    const rq = db.transaction('kv').objectStore('kv').get('inbox');
+    rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]);
+  });
+  inbox.push({ type:'text', text:textEl.value, font:FONTS[fontIndex][0],
+    weight:+weightEl.value, color:textColor.hex, fontSizeRatio:(+sizeEl.value)/600 });
+  await new Promise((res) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(inbox, 'inbox');
+    tx.oncomplete = res; tx.onerror = res;
+  });
+  location.href = '../board/';
+});
 </script>
 </body>
 </html>

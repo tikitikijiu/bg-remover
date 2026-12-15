@@ -287,7 +287,7 @@
   <img class="logo" src="../favicon.svg" alt="" width="56" height="56">
   <h1>무료 배경 제거 도구</h1>
   <p class="sub">사진을 드래그 앤 드롭하거나<br>선택하기만 하면 배경을 투명하게 만들 수 있습니다.<br>좋아하는 색을 배경으로 할 수도 있습니다.</p>
-  <p style="text-align:center;font-size:14px;margin:0 0 20px"><a href="./text/" style="color:var(--accent-dark)">글자 이미지 메이커는 여기</a></p>
+  <p style="text-align:center;font-size:14px;margin:0 0 20px"><a href="./text/" style="color:var(--accent-dark)">글자 이미지 메이커는 여기</a>　<a href="./board/" style="color:var(--accent-dark)">레이아웃 메이커는 여기</a></p>
   <div class="sample">
     <img id="sample-img" src="../sample.webp" style="cursor:pointer" alt="배경이 원본에서 투명으로 바뀌는 모습" width="480" height="480">
     <p class="sample-note">사진을 넣기만 하면 배경이 투명해집니다. <br class="sp-br">(이미지를 클릭하면 다시 재생)</p>
@@ -340,6 +340,7 @@
     </div>
     <p id="status"></p>
     <a id="save" download hidden>저장</a>
+    <button type="button" id="toBoard" style="display:none;width:100%;max-width:320px;margin:10px auto 0;padding:12px;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit">레이아웃에 올리기</button>
     <p class="save-note">휴대폰에서 투명 PNG를 그대로 유지하려면 ‘저장’을 누른 뒤 공유 시트에서 ‘파일에 저장’을 선택하세요. ‘이미지 저장’은 흰 배경이 됩니다.</p>
   </section>
 
@@ -553,7 +554,7 @@ async function refreshSaveLink() {
     saveLink.download = sourceName + '_배경없음.png';
     saveBlob = cutBlob;
     saveName = saveLink.download;
-    saveLink.hidden = false;
+    saveLink.hidden = false; document.getElementById('toBoard').style.display = 'block';
     return;
   }
 
@@ -575,7 +576,7 @@ async function refreshSaveLink() {
   saveLink.download = sourceName + (fmt === 'color' ? '_배경색.png' : '_白背景.jpg');
   saveBlob = jpg;
   saveName = saveLink.download;
-  saveLink.hidden = false;
+  saveLink.hidden = false; document.getElementById('toBoard').style.display = 'block';
 }
 
 /* スマホでは共有シート経由で写真アプリに保存できるようにする */
@@ -600,6 +601,34 @@ document.querySelectorAll('input[name="fmt"]').forEach((el) => {
 window.addEventListener('paste', (e) => {
   const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
   if (item) acceptFile(item.getAsFile());
+});
+
+document.getElementById('toBoard').addEventListener('click', async () => {
+  if (!cutBlob) return;
+  const btn = document.getElementById('toBoard');
+  btn.disabled = true;
+  try {
+    const db = await new Promise((res, rej) => {
+      const r = indexedDB.open('daishi-maker', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    const inbox = await new Promise((res) => {
+      const rq = db.transaction('kv').objectStore('kv').get('inbox');
+      rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]);
+    });
+    /* Blobそのままの保存はiPhoneのSafariで失敗することがあるため、バイト列で渡す */
+    inbox.push({ type:'image', buffer: await cutBlob.arrayBuffer(), mime: cutBlob.type || 'image/png' });
+    await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(inbox, 'inbox');
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+    location.href = './board/';
+  } catch (_) {
+    btn.disabled = false;
+    document.getElementById('status').textContent = '레이아웃 메이커로 보내지 못했습니다. 다시 눌러보세요.';
+  }
 });
 </script>
 <script>

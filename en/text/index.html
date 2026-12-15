@@ -131,7 +131,7 @@
   <img class="logo" src="../../favicon.svg" alt="" width="56" height="56">
   <h1>Text Image Maker</h1>
   <p class="sub">Turn your text into an image with a font you like.<br>Pick a color and size, then save.</p>
-  <p class="nav"><a href="../">Background remover here</a></p>
+  <p class="nav"><a href="../">Background remover here</a>　<a href="../board/">Layout Maker here</a></p>
 
   <textarea id="text" rows="3" placeholder="Text">The quick brown fox jumps over the lazy dog.</textarea>
 
@@ -187,6 +187,7 @@
   </div>
 
   <button type="button" id="save">Save</button>
+  <button type="button" id="toBoard" style="display:block;width:100%;max-width:320px;margin:10px auto 0;padding:12px;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit">Place on layout</button>
   <p class="save-note">On a phone, to keep the transparent PNG, tap "Save" and choose "Save to Files" in the share sheet. "Save Image" flattens it onto white.</p>
 
   <section class="seo">
@@ -219,6 +220,7 @@
 
 <script>
 const FONTS = [
+  ["Zen Maru Gothic", "Rounded", "400;700;900"],
   ["Montserrat", "Sans", "400;700;900"],
   ["Poppins", "Geometric", "400;700;900"],
   ["Raleway", "Elegant sans", "400;700;900"],
@@ -263,7 +265,7 @@ const textColorBtn = document.getElementById('textColorBtn');
 const bgColorBtn = document.getElementById('bgColorBtn');
 const outInfo = document.getElementById('outInfo');
 
-let fontIndex = 19;
+let fontIndex = 0;
 const loadedFonts = new Set();
 let textColor = { h: 28, s: 0.39, v: 0.56, hex: '#8f6f57' };
 let bgColor = { h: 36, s: 0.18, v: 0.83, hex: '#d3c3b8' };
@@ -495,6 +497,26 @@ document.getElementById('save').addEventListener('click', async () => {
 textEl.addEventListener('focus', () => textEl.select());
 loadFont(fontIndex).then(render);
 render();
+
+document.getElementById('toBoard').addEventListener('click', async () => {
+  const db = await new Promise((res, rej) => {
+    const r = indexedDB.open('daishi-maker', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const inbox = await new Promise((res) => {
+    const rq = db.transaction('kv').objectStore('kv').get('inbox');
+    rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]);
+  });
+  inbox.push({ type:'text', text:textEl.value, font:FONTS[fontIndex][0],
+    weight:+weightEl.value, color:textColor.hex, fontSizeRatio:(+sizeEl.value)/600 });
+  await new Promise((res) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(inbox, 'inbox');
+    tx.oncomplete = res; tx.onerror = res;
+  });
+  location.href = '../board/';
+});
 </script>
 </body>
 </html>

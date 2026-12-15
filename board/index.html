@@ -116,6 +116,10 @@
     </div>
   </div>
 
+  <div class="tools" id="orderRow" style="display:none">
+    <button type="button" class="tool" id="toFront">前に出す</button>
+    <button type="button" class="tool" id="toBack">後ろに下げる</button>
+  </div>
   <div class="tools">
     <button type="button" class="tool" id="addPhoto">＋ 写真を追加</button>
     <button type="button" class="tool" id="addText">＋ 文字を追加</button>
@@ -153,6 +157,21 @@
       <li>お店のチラシ、はがき、名刺の下絵</li>
       <li>スマホの待ち受け画像</li>
     </ul>
+      <h2><img src="../paw.svg" alt="">よくある質問<img src="../paw.svg" alt=""></h2>
+    <h3>スマホでもPNGで保存できますか？</h3>
+    <p>できます。「保存する」を押すと共有シートが開くので、「ファイルに保存」を選ぶとPNGのまま保存されます。「画像を保存」を選ぶと白背景になることがあります。印刷に使う場合は「ファイルに保存」がおすすめです。</p>
+    <h3>写真はサーバーに送信されますか？</h3>
+    <p>送信されません。読み込み・編集・書き出しはすべてお使いの端末のブラウザの中で行われます。</p>
+    <h3>途中で閉じても続きから作れますか？</h3>
+    <p>同じ端末・同じブラウザであれば、作業内容が自動保存されるので続きから作れます。端末を変えると下書きは引き継がれません。</p>
+    <h3>印刷に使えますか？</h3>
+    <p>使えます。A4・はがき・名刺は300dpi相当のピクセル数で書き出し、ファイルにも300dpiの情報が入ります。印刷所向けに各辺3mmの塗り足しを付けることもできます。</p>
+    <h3>置いた文字は後から直せますか？</h3>
+    <p>直せます。文字を選ぶと編集パネルが出るので、内容・フォント・太さ・色・大きさを変更できます。</p>
+    <h3>台紙のサイズを変えたら素材はどうなりますか？</h3>
+    <p>素材の位置と大きさが、新しい台紙の比率に合わせて自動で調整されます。</p>
+    <h3>無料ですか？</h3>
+    <p>無料で使えます。アカウント登録やログインは不要です。</p>
   </section>
 
   <p class="copyright">Copyright © 2026 YUZUNEKO. All rights reserved.</p>
@@ -332,6 +351,7 @@ function render() {
   document.getElementById('outInfo').textContent = '書き出しサイズ：' + px.w + ' × ' + px.h + ' px' +
     (state.size !== 'phone' ? '（300dpi相当' + (state.bleed ? '・塗り足し込み' : '') + '）' : '');
   syncPanel();
+  document.getElementById('orderRow').style.display = selectedId ? 'flex' : 'none';
 }
 function syncPanel() {
   const it = state.items.find((i) => i.id === selectedId);
@@ -379,6 +399,7 @@ function attachDrag(el, it, hd, del) {
     selectedId = it.id;
     board.querySelectorAll('.item').forEach((n) => n.classList.toggle('sel', n.dataset.id === it.id));
     syncPanel();
+    document.getElementById('orderRow').style.display = 'flex';
     el.setPointerCapture(e.pointerId);
     const sc = scale(), b = bleedAmt(), sx = e.clientX, sy = e.clientY, ox = it.x, oy = it.y;
     const move = (ev) => {
@@ -428,6 +449,20 @@ board.addEventListener('pointerdown', (e) => {
   if (e.target === board) { selectedId = null; render(); }
 });
 
+
+document.getElementById('toFront').addEventListener('click', () => {
+  const i = state.items.findIndex((x) => x.id === selectedId);
+  if (i < 0 || i === state.items.length - 1) return;
+  [state.items[i], state.items[i + 1]] = [state.items[i + 1], state.items[i]];
+  render(); autosave();
+});
+document.getElementById('toBack').addEventListener('click', () => {
+  const i = state.items.findIndex((x) => x.id === selectedId);
+  if (i <= 0) return;
+  [state.items[i], state.items[i - 1]] = [state.items[i - 1], state.items[i]];
+  render(); autosave();
+});
+
 /* ---------- 追加 ---------- */
 async function addImageBlob(blob) {
   const url = URL.createObjectURL(blob);
@@ -435,7 +470,7 @@ async function addImageBlob(blob) {
   const s = sizeDef();
   const w = s.w * 0.55, h = w * bmp.naturalHeight / bmp.naturalWidth;
   const it = { id:uid(), type:'image', blob, url,
-    x:(s.w - w) / 2, y:(s.h - h) / 2, w, h };
+    x:(s.w - w) / 2 + (state.items.length % 5) * s.w * 0.04, y:(s.h - h) / 2 + (state.items.length % 5) * s.w * 0.04, w, h }; /* cascade */
   state.items.push(it);
   selectedId = it.id;
   render(); autosave();
@@ -445,7 +480,7 @@ function addTextItem(props) {
   const it = Object.assign({ id:uid(), type:'text', text:'文字を入力', font:'Zen Maru Gothic',
     weight:900, color:'#8f6f57', fontSize:s.w * 0.06, x:0, y:0, w:10, h:10 }, props || {});
   measureText(it);
-  if (!props || props.x === undefined) { it.x = (s.w - it.w) / 2; it.y = (s.h - it.h) / 2; }
+  if (!props || props.x === undefined) { const off = (state.items.length % 5) * s.w * 0.04; it.x = (s.w - it.w) / 2 + off; it.y = (s.h - it.h) / 2 + off; }
   state.items.push(it);
   selectedId = it.id;
   loadFont(it.font).then(render);

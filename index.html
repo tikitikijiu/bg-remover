@@ -701,22 +701,30 @@ window.addEventListener('paste', (e) => {
 
 document.getElementById('toBoard').addEventListener('click', async () => {
   if (!cutBlob) return;
-  const db = await new Promise((res, rej) => {
-    const r = indexedDB.open('daishi-maker', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('kv');
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-  });
-  const inbox = await new Promise((res) => {
-    const rq = db.transaction('kv').objectStore('kv').get('inbox');
-    rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]);
-  });
-  inbox.push({ type:'image', blob:cutBlob });
-  await new Promise((res) => {
-    const tx = db.transaction('kv', 'readwrite');
-    tx.objectStore('kv').put(inbox, 'inbox');
-    tx.oncomplete = res; tx.onerror = res;
-  });
-  location.href = './board/';
+  const btn = document.getElementById('toBoard');
+  btn.disabled = true;
+  try {
+    const db = await new Promise((res, rej) => {
+      const r = indexedDB.open('daishi-maker', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    const inbox = await new Promise((res) => {
+      const rq = db.transaction('kv').objectStore('kv').get('inbox');
+      rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]);
+    });
+    /* Blobそのままの保存はiPhoneのSafariで失敗することがあるため、バイト列で渡す */
+    inbox.push({ type:'image', buffer: await cutBlob.arrayBuffer(), mime: cutBlob.type || 'image/png' });
+    await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(inbox, 'inbox');
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+    location.href = './board/';
+  } catch (_) {
+    btn.disabled = false;
+    document.getElementById('status').textContent = '台紙へ渡せませんでした。もう一度押してみてください。';
+  }
 });
 </script>
 <script>

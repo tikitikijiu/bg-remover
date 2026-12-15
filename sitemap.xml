@@ -48,4 +48,8 @@
     <loc>https://bg-remover-six-kohl.vercel.app/ko/text/</loc>
     <lastmod>2026-12-14</lastmod>
   </url>
+  <url><loc>https://bg-remover-six-kohl.vercel.app/board/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://bg-remover-six-kohl.vercel.app/en/board/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://bg-remover-six-kohl.vercel.app/zh/board/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://bg-remover-six-kohl.vercel.app/ko/board/</loc><lastmod>2026-12-16</lastmod></url>
 </urlset>

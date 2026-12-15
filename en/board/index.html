@@ -533,6 +533,43 @@ document.getElementById('panelSize').addEventListener('input', (e) => {
   it.fontSize = sizeDef().w * (+e.target.value) / 1000; render(); autosave();
 });
 
+
+/* PNG/JPEGに300dpiの解像度情報を入れる（紙向け） */
+async function withDpi(blob, dpi) {
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  if (blob.type === 'image/png') {
+    const ppm = Math.round(dpi / 0.0254);
+    const chunk = new Uint8Array(21);
+    const dv = new DataView(chunk.buffer);
+    dv.setUint32(0, 9);
+    chunk.set([0x70,0x48,0x59,0x73], 4); /* pHYs */
+    dv.setUint32(8, ppm); dv.setUint32(12, ppm); chunk[16] = 1;
+    let crc = 0xFFFFFFFF;
+    for (let i = 4; i < 17; i++) {
+      crc ^= chunk[i];
+      for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
+    }
+    dv.setUint32(17, (crc ^ 0xFFFFFFFF) >>> 0);
+    const ihdrEnd = 8 + 4 + 4 + 13 + 4;
+    const out = new Uint8Array(buf.length + 21);
+    out.set(buf.subarray(0, ihdrEnd), 0);
+    out.set(chunk, ihdrEnd);
+    out.set(buf.subarray(ihdrEnd), ihdrEnd + 21);
+    return new Blob([out], { type: 'image/png' });
+  }
+  if (blob.type === 'image/jpeg') {
+    const out = new Uint8Array(buf);
+    if (out[0] === 0xFF && out[1] === 0xD8 && out[2] === 0xFF && out[3] === 0xE0 &&
+        out[6] === 0x4A && out[7] === 0x46 && out[8] === 0x49 && out[9] === 0x46) {
+      out[13] = 1; /* units: dpi */
+      out[14] = dpi >> 8; out[15] = dpi & 0xFF;
+      out[16] = dpi >> 8; out[17] = dpi & 0xFF;
+      return new Blob([out], { type: 'image/jpeg' });
+    }
+  }
+  return blob;
+}
+
 /* ---------- 保存 ---------- */
 document.getElementById('save').addEventListener('click', async () => {
   const px = exportPx(), b = bleedAmt();
@@ -558,7 +595,8 @@ document.getElementById('save').addEventListener('click', async () => {
     }
   }
   const fmt = document.querySelector('input[name="fmt"]:checked').value;
-  const blob = await new Promise((res) => canvas.toBlob(res, fmt === 'jpeg' ? 'image/jpeg' : 'image/png', 0.92));
+  let blob = await new Promise((res) => canvas.toBlob(res, fmt === 'jpeg' ? 'image/jpeg' : 'image/png', 0.92));
+  if (state.size !== 'phone') blob = await withDpi(blob, 300);
   const name = 'daishi_' + state.size + '.' + (fmt === 'jpeg' ? 'jpg' : 'png');
   if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare) {
     const file = new File([blob], name, { type: blob.type });

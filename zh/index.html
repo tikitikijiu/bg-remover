@@ -287,7 +287,7 @@
   <img class="logo" src="../favicon.svg" alt="" width="56" height="56">
   <h1>免费背景删除工具</h1>
   <p class="sub">只需拖放或选择照片，<br>即可让背景变透明。<br>也可以把喜欢的颜色设为背景。</p>
-  <p style="text-align:center;font-size:14px;margin:0 0 20px"><a href="./text/" style="color:var(--accent-dark)">文字图片生成器在这里</a></p>
+  <p style="text-align:center;font-size:14px;margin:0 0 20px"><a href="./text/" style="color:var(--accent-dark)">文字图片生成器在这里</a>　<a href="./board/" style="color:var(--accent-dark)">版式制作在这里</a></p>
   <div class="sample">
     <img id="sample-img" src="../sample.webp" style="cursor:pointer" alt="背景从原图变为透明的变化" width="480" height="480">
     <p class="sample-note">只需放入照片，背景就会变透明。<br class="sp-br">（点击图片重新播放）</p>
@@ -340,6 +340,7 @@
     </div>
     <p id="status"></p>
     <a id="save" download hidden>保存</a>
+    <button type="button" id="toBoard" style="display:none;width:100%;max-width:320px;margin:10px auto 0;padding:12px;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit">放到版式中</button>
     <p class="save-note">在手机上如需保留透明PNG，请点“保存”后在分享菜单中选择“存储到文件”。选择“存储图像”会变成白背景。</p>
   </section>
 
@@ -553,7 +554,7 @@ async function refreshSaveLink() {
     saveLink.download = sourceName + '_无背景.png';
     saveBlob = cutBlob;
     saveName = saveLink.download;
-    saveLink.hidden = false;
+    saveLink.hidden = false; document.getElementById('toBoard').style.display = 'block';
     return;
   }
 
@@ -575,7 +576,7 @@ async function refreshSaveLink() {
   saveLink.download = sourceName + (fmt === 'color' ? '_背景色.png' : '_白背景.jpg');
   saveBlob = jpg;
   saveName = saveLink.download;
-  saveLink.hidden = false;
+  saveLink.hidden = false; document.getElementById('toBoard').style.display = 'block';
 }
 
 /* スマホでは共有シート経由で写真アプリに保存できるようにする */
@@ -600,6 +601,34 @@ document.querySelectorAll('input[name="fmt"]').forEach((el) => {
 window.addEventListener('paste', (e) => {
   const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
   if (item) acceptFile(item.getAsFile());
+});
+
+document.getElementById('toBoard').addEventListener('click', async () => {
+  if (!cutBlob) return;
+  const btn = document.getElementById('toBoard');
+  btn.disabled = true;
+  try {
+    const db = await new Promise((res, rej) => {
+      const r = indexedDB.open('daishi-maker', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    const inbox = await new Promise((res) => {
+      const rq = db.transaction('kv').objectStore('kv').get('inbox');
+      rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]);
+    });
+    /* Blobそのままの保存はiPhoneのSafariで失敗することがあるため、バイト列で渡す */
+    inbox.push({ type:'image', buffer: await cutBlob.arrayBuffer(), mime: cutBlob.type || 'image/png' });
+    await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(inbox, 'inbox');
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+    location.href = './board/';
+  } catch (_) {
+    btn.disabled = false;
+    document.getElementById('status').textContent = '无法发送到版式制作，请再试一次。';
+  }
 });
 </script>
 <script>

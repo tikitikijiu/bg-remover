@@ -116,6 +116,10 @@
     </div>
   </div>
 
+  <div class="tools" id="orderRow" style="display:none">
+    <button type="button" class="tool" id="toFront">移到前面</button>
+    <button type="button" class="tool" id="toBack">移到后面</button>
+  </div>
   <div class="tools">
     <button type="button" class="tool" id="addPhoto">＋ 添加照片</button>
     <button type="button" class="tool" id="addText">＋ 添加文字</button>
@@ -327,6 +331,7 @@ function render() {
   document.getElementById('outInfo').textContent = '导出尺寸：' + px.w + ' × ' + px.h + ' px' +
     (state.size !== 'phone' ? '（300dpi' + (state.bleed ? '・出血込み' : '') + '）' : '');
   syncPanel();
+  document.getElementById('orderRow').style.display = selectedId ? 'flex' : 'none';
 }
 function syncPanel() {
   const it = state.items.find((i) => i.id === selectedId);
@@ -374,6 +379,7 @@ function attachDrag(el, it, hd, del) {
     selectedId = it.id;
     board.querySelectorAll('.item').forEach((n) => n.classList.toggle('sel', n.dataset.id === it.id));
     syncPanel();
+    document.getElementById('orderRow').style.display = 'flex';
     el.setPointerCapture(e.pointerId);
     const sc = scale(), b = bleedAmt(), sx = e.clientX, sy = e.clientY, ox = it.x, oy = it.y;
     const move = (ev) => {
@@ -423,6 +429,20 @@ board.addEventListener('pointerdown', (e) => {
   if (e.target === board) { selectedId = null; render(); }
 });
 
+
+document.getElementById('toFront').addEventListener('click', () => {
+  const i = state.items.findIndex((x) => x.id === selectedId);
+  if (i < 0 || i === state.items.length - 1) return;
+  [state.items[i], state.items[i + 1]] = [state.items[i + 1], state.items[i]];
+  render(); autosave();
+});
+document.getElementById('toBack').addEventListener('click', () => {
+  const i = state.items.findIndex((x) => x.id === selectedId);
+  if (i <= 0) return;
+  [state.items[i], state.items[i - 1]] = [state.items[i - 1], state.items[i]];
+  render(); autosave();
+});
+
 /* ---------- 追加 ---------- */
 async function addImageBlob(blob) {
   const url = URL.createObjectURL(blob);
@@ -430,7 +450,7 @@ async function addImageBlob(blob) {
   const s = sizeDef();
   const w = s.w * 0.55, h = w * bmp.naturalHeight / bmp.naturalWidth;
   const it = { id:uid(), type:'image', blob, url,
-    x:(s.w - w) / 2, y:(s.h - h) / 2, w, h };
+    x:(s.w - w) / 2 + (state.items.length % 5) * s.w * 0.04, y:(s.h - h) / 2 + (state.items.length % 5) * s.w * 0.04, w, h }; /* cascade */
   state.items.push(it);
   selectedId = it.id;
   render(); autosave();
@@ -440,7 +460,7 @@ function addTextItem(props) {
   const it = Object.assign({ id:uid(), type:'text', text:'输入文字', font:'ZCOOL KuaiLe',
     weight:900, color:'#8f6f57', fontSize:s.w * 0.06, x:0, y:0, w:10, h:10 }, props || {});
   measureText(it);
-  if (!props || props.x === undefined) { it.x = (s.w - it.w) / 2; it.y = (s.h - it.h) / 2; }
+  if (!props || props.x === undefined) { const off = (state.items.length % 5) * s.w * 0.04; it.x = (s.w - it.w) / 2 + off; it.y = (s.h - it.h) / 2 + off; }
   state.items.push(it);
   selectedId = it.id;
   loadFont(it.font).then(render);

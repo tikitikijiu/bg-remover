@@ -341,7 +341,7 @@
     </div>
     <p id="status"></p>
     <a id="save" download hidden>保存する</a>
-    <button type="button" id="toBoard" hidden style="display:block;width:100%;max-width:320px;margin:10px auto 0;padding:12px;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit">台紙に置く</button>
+    <button type="button" id="toBoard" style="display:none;width:100%;max-width:320px;margin:10px auto 0;padding:12px;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit">台紙に置く</button>
     <p class="save-note">スマホで透過PNGのまま残したい場合、「保存する」→共有シートで「ファイルに保存」を選んでください。「画像を保存」だと白背景になります。</p>
   </section>
 
@@ -650,7 +650,7 @@ async function refreshSaveLink() {
     saveLink.download = sourceName + '_背景なし.png';
     saveBlob = cutBlob;
     saveName = saveLink.download;
-    saveLink.hidden = false; document.getElementById('toBoard').hidden = false;
+    saveLink.hidden = false; document.getElementById('toBoard').style.display = 'block';
     return;
   }
 
@@ -672,7 +672,7 @@ async function refreshSaveLink() {
   saveLink.download = sourceName + (fmt === 'color' ? '_背景色.png' : '_白背景.jpg');
   saveBlob = jpg;
   saveName = saveLink.download;
-  saveLink.hidden = false; document.getElementById('toBoard').hidden = false;
+  saveLink.hidden = false; document.getElementById('toBoard').style.display = 'block';
 }
 
 /* スマホでは共有シート経由で写真アプリに保存できるようにする */

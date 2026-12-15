@@ -287,7 +287,7 @@
   <img class="logo" src="../favicon.svg" alt="" width="56" height="56">
   <h1>Free Background Removal Tool</h1>
   <p class="sub">Drag &amp; drop a photo,<br>or just choose one, to make its background transparent.<br>You can also set any color as the background.</p>
-  <p style="text-align:center;font-size:14px;margin:0 0 20px"><a href="./text/" style="color:var(--accent-dark)">Text Image Maker here</a></p>
+  <p style="text-align:center;font-size:14px;margin:0 0 20px"><a href="./text/" style="color:var(--accent-dark)">Text Image Maker here</a>　<a href="./board/" style="color:var(--accent-dark)">Layout Maker here</a></p>
   <div class="sample">
     <img id="sample-img" src="../sample.webp" style="cursor:pointer" alt="Background changing from original to transparent" width="480" height="480">
     <p class="sample-note">Just add a photo and the background becomes transparent. <br class="sp-br">(Click the image to replay)</p>
@@ -340,6 +340,7 @@
     </div>
     <p id="status"></p>
     <a id="save" download hidden>Save</a>
+    <button type="button" id="toBoard" style="display:none;width:100%;max-width:320px;margin:10px auto 0;padding:12px;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit">Place on layout</button>
     <p class="save-note">On a phone, to keep the transparent PNG, tap Save and choose “Save to Files” in the share sheet. “Save Image” will flatten it onto white.</p>
   </section>
 
@@ -553,7 +554,7 @@ async function refreshSaveLink() {
     saveLink.download = sourceName + '_no-background.png';
     saveBlob = cutBlob;
     saveName = saveLink.download;
-    saveLink.hidden = false;
+    saveLink.hidden = false; document.getElementById('toBoard').style.display = 'block';
     return;
   }
 
@@ -575,7 +576,7 @@ async function refreshSaveLink() {
   saveLink.download = sourceName + (fmt === 'color' ? '_background-color.png' : '_白背景.jpg');
   saveBlob = jpg;
   saveName = saveLink.download;
-  saveLink.hidden = false;
+  saveLink.hidden = false; document.getElementById('toBoard').style.display = 'block';
 }
 
 /* スマホでは共有シート経由で写真アプリに保存できるようにする */
@@ -600,6 +601,34 @@ document.querySelectorAll('input[name="fmt"]').forEach((el) => {
 window.addEventListener('paste', (e) => {
   const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
   if (item) acceptFile(item.getAsFile());
+});
+
+document.getElementById('toBoard').addEventListener('click', async () => {
+  if (!cutBlob) return;
+  const btn = document.getElementById('toBoard');
+  btn.disabled = true;
+  try {
+    const db = await new Promise((res, rej) => {
+      const r = indexedDB.open('daishi-maker', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    const inbox = await new Promise((res) => {
+      const rq = db.transaction('kv').objectStore('kv').get('inbox');
+      rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]);
+    });
+    /* Blobそのままの保存はiPhoneのSafariで失敗することがあるため、バイト列で渡す */
+    inbox.push({ type:'image', buffer: await cutBlob.arrayBuffer(), mime: cutBlob.type || 'image/png' });
+    await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(inbox, 'inbox');
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+    location.href = './board/';
+  } catch (_) {
+    btn.disabled = false;
+    document.getElementById('status').textContent = 'Could not send to the layout maker. Please try again.';
+  }
 });
 </script>
 <script>

@@ -442,7 +442,7 @@ async function addImageBlob(blob) {
 }
 function addTextItem(props) {
   const s = sizeDef();
-  const it = Object.assign({ id:uid(), type:'text', text:'文字を入力', font:'Mochiy Pop One',
+  const it = Object.assign({ id:uid(), type:'text', text:'文字を入力', font:'Zen Maru Gothic',
     weight:900, color:'#8f6f57', fontSize:s.w * 0.06, x:0, y:0, w:10, h:10 }, props || {});
   measureText(it);
   if (!props || props.x === undefined) { it.x = (s.w - it.w) / 2; it.y = (s.h - it.h) / 2; }

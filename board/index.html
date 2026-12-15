@@ -95,12 +95,6 @@
     <div class="guide" id="guideH"></div>
   </div></div>
 
-  <div class="tools">
-    <button type="button" class="tool" id="addPhoto">＋ 写真を追加</button>
-    <button type="button" class="tool" id="addText">＋ 文字を追加</button>
-  </div>
-  <input type="file" id="fileInput" accept="image/*" multiple hidden>
-
   <div id="panel">
     <textarea id="panelText" rows="2"></textarea>
     <div class="row">
@@ -117,6 +111,13 @@
       <input type="range" id="panelSize" min="10" max="200" value="60">
     </div>
   </div>
+
+  <div class="tools">
+    <button type="button" class="tool" id="addPhoto">＋ 写真を追加</button>
+    <button type="button" class="tool" id="addText">＋ 文字を追加</button>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" multiple hidden>
+
 
   <div class="bgrow">
     <span>台紙の背景色</span>
@@ -343,30 +344,35 @@ function attachDrag(el, it, hd, del) {
       const k = nw / sw;
       it.w = nw;
       if (it.type === 'image') it.h = sh * k;
-      if (it.type === 'text') it.fontSize = sf * k;
-      render();
+      if (it.type === 'text') { it.fontSize = sf * k; measureText(it); }
+      el.style.width = (it.w * sc) + 'px';
+      el.style.height = (it.h * sc) + 'px';
+      const txt = el.querySelector('.txt');
+      if (txt) txt.style.fontSize = (it.fontSize * sc) + 'px';
     };
-    const up = () => { hd.removeEventListener('pointermove', move); hd.removeEventListener('pointerup', up); autosave(); };
+    const up = () => { hd.removeEventListener('pointermove', move); hd.removeEventListener('pointerup', up); render(); autosave(); };
     hd.addEventListener('pointermove', move);
     hd.addEventListener('pointerup', up);
   });
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     selectedId = it.id;
+    board.querySelectorAll('.item').forEach((n) => n.classList.toggle('sel', n.dataset.id === it.id));
+    syncPanel();
     el.setPointerCapture(e.pointerId);
-    const sc = scale(), sx = e.clientX, sy = e.clientY, ox = it.x, oy = it.y;
-    render();
+    const sc = scale(), b = bleedAmt(), sx = e.clientX, sy = e.clientY, ox = it.x, oy = it.y;
     const move = (ev) => {
       it.x = ox + (ev.clientX - sx) / sc;
       it.y = oy + (ev.clientY - sy) / sc;
       snap(it);
-      render();
+      el.style.left = ((it.x + b) * sc) + 'px';
+      el.style.top = ((it.y + b) * sc) + 'px';
     };
     const up = () => {
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
       guideV.style.display = 'none'; guideH.style.display = 'none';
-      autosave();
+      render(); autosave();
     };
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
@@ -423,6 +429,7 @@ function addTextItem(props) {
   selectedId = it.id;
   loadFont(it.font).then(render);
   render(); autosave();
+  document.getElementById('panel').scrollIntoView({behavior:'smooth',block:'nearest'});
   return it;
 }
 document.getElementById('addPhoto').addEventListener('click', () => document.getElementById('fileInput').click());

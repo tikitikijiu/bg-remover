@@ -698,18 +698,6 @@ window.addEventListener('paste', (e) => {
   const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
   if (item) acceptFile(item.getAsFile());
 });
-</script>
-<script>
-(function () {
-  var img = document.getElementById("sample-img");
-  if (!img) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    img.src = "./sample-poster.webp";
-  }
-  img.addEventListener("click", function () {
-    img.src = "./sample.webp?r=" + Date.now();
-  });
-})();
 
 document.getElementById('toBoard').addEventListener('click', async () => {
   if (!cutBlob) return;
@@ -730,6 +718,19 @@ document.getElementById('toBoard').addEventListener('click', async () => {
   });
   location.href = './board/';
 });
+</script>
+<script>
+(function () {
+  var img = document.getElementById("sample-img");
+  if (!img) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    img.src = "./sample-poster.webp";
+  }
+  img.addEventListener("click", function () {
+    img.src = "./sample.webp?r=" + Date.now();
+  });
+})();
+
 </script>
 </body>
 </html>

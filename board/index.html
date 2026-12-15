@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台紙メーカー｜写真と文字でチラシ・はがき・名刺・待ち受け｜無料・登録不要</title>
+<meta name="description" content="台紙の大きさを選んで写真と文字を置くだけで、A4チラシ・はがき・名刺・スマホの待ち受け画像が作れる無料ツール。登録不要、写真はサーバーに送信されません。">
+<link rel="canonical" href="https://bg-remover-six-kohl.vercel.app/board/">
+<meta name="google-adsense-account" content="ca-pub-3468467934493587">
+<meta property="og:title" content="台紙メーカー">
+<meta property="og:description" content="写真と文字を置くだけでチラシ・はがき・名刺・待ち受けが作れます。無料・登録不要。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bg-remover-six-kohl.vercel.app/board/">
+<meta property="og:image" content="https://bg-remover-six-kohl.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8f6f57">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#f9f3ec; --ink:#333333; --sub:#8a8378; --accent:#8f6f57; --accent-dark:#7d5f4a; --line:#e5ddd2; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  .logo { display:block; width:56px; height:56px; margin:0 auto; border-radius:12px; }
+  @font-face { font-family:"TitleFont"; src:url("../title-ja.woff2") format("woff2"); font-weight:400 900; font-display:swap; }
+  h1 { font-family:"TitleFont",-apple-system,"Hiragino Sans",sans-serif; font-size:32px; font-weight:900; color:var(--accent); text-align:center; margin:8px 0; letter-spacing:.08em; line-height:1.3; }
+  .sub { color:var(--sub); font-size:13px; margin:0 0 16px; text-align:center; line-height:1.8; }
+  .nav { text-align:center; font-size:14px; margin:0 0 18px; }
+  .nav a { color:var(--accent-dark); }
+  .sizes { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:10px; }
+  .chip { border:1px solid #d3c3b8; background:#fff; border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; font-family:inherit; color:var(--ink); }
+  .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .phone-sizes { display:none; gap:6px; justify-content:center; margin-bottom:10px; }
+  .phone-sizes.open { display:flex; }
+  .board-wrap { display:flex; justify-content:center; margin:6px 0 14px; }
+  #board { position:relative; background:#fff; box-shadow:0 2px 14px rgba(0,0,0,.14); overflow:hidden; touch-action:none; }
+  #trimLine { position:absolute; border:1px solid #c9c2b8; pointer-events:none; z-index:5; }
+  #bleedLabel { position:absolute; top:2px; left:4px; font-size:10px; color:#d08a8a; pointer-events:none; z-index:5; }
+  .guide { position:absolute; background:#e58fb1; pointer-events:none; z-index:6; display:none; }
+  #guideV { top:0; bottom:0; width:1px; }
+  #guideH { left:0; right:0; height:1px; }
+  .item { position:absolute; cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none; }
+  .item img { width:100%; height:100%; display:block; pointer-events:none; }
+  .item .txt { white-space:pre-wrap; line-height:1.4; pointer-events:none; word-break:break-all; }
+  .item.sel { outline:2px solid var(--accent); outline-offset:2px; }
+  .handle { position:absolute; right:-14px; bottom:-14px; width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; display:none; align-items:center; justify-content:center; font-size:15px; cursor:nwse-resize; z-index:7; touch-action:none; }
+  .del { position:absolute; left:-14px; top:-14px; width:28px; height:28px; border-radius:50%; background:#fff; border:1px solid #ccc; display:none; align-items:center; justify-content:center; font-size:15px; cursor:pointer; z-index:7; }
+  .item.sel .handle, .item.sel .del { display:flex; }
+  .tools { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:12px; }
+  .tool { background:#fff; border:1px solid #d3c3b8; border-radius:8px; padding:10px 16px; font-size:14px; cursor:pointer; font-family:inherit; color:var(--ink); }
+  .bgrow { display:flex; gap:8px; align-items:center; justify-content:center; font-size:13px; margin-bottom:12px; color:var(--sub); }
+  .bgrow input[type="color"] { width:40px; height:32px; border:1px solid #d3c3b8; border-radius:8px; background:#fff; padding:2px; cursor:pointer; }
+  #panel { display:none; background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  #panel.open { display:block; }
+  #panel textarea { width:100%; font-size:16px; padding:10px; border:1px solid #d8cfc4; border-radius:10px; font-family:inherit; resize:vertical; }
+  #panel .row { display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap; }
+  #panel select { flex:1; min-width:0; font-size:14px; padding:9px; border:1px solid #d8cfc4; border-radius:10px; background:#fff; font-family:inherit; }
+  #panel input[type="color"] { width:44px; height:38px; border:1px solid #d8cfc4; border-radius:10px; background:#fff; padding:2px; cursor:pointer; }
+  #panel input[type="range"] { flex:1; accent-color:var(--accent); }
+  #panel .lbl { font-size:13px; color:var(--sub); }
+  .opts { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; margin:0 0 12px; font-size:14px; }
+  #save { display:block; width:100%; max-width:320px; margin:0 auto; padding:13px; background:var(--accent); color:#fff; border:none; border-radius:10px; font-size:15px; cursor:pointer; font-family:inherit; }
+  #save:hover { background:var(--accent-dark); }
+  .out-info { font-size:13px; color:var(--sub); text-align:center; margin:10px 0 0; }
+  .save-note { font-size:12.5px; color:var(--sub); text-align:center; margin:10px 0 0; line-height:1.7; }
+  .clear-row { text-align:center; margin-top:14px; }
+  #clearAll { background:none; border:none; color:var(--sub); font-size:12.5px; text-decoration:underline; cursor:pointer; font-family:inherit; }
+  .seo { margin-top:36px; font-size:14px; line-height:1.9; }
+  .seo h2 { font-size:17px; margin:32px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:center; gap:10px; }
+  .seo h2 img { width:22px; height:22px; }
+  .copyright { font-size:12px; color:var(--sub); text-align:center; margin:18px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../favicon.svg" alt="" width="56" height="56">
+  <h1>台紙メーカー</h1>
+  <p class="sub">台紙の大きさを選んで、写真と文字を置くだけ。<br>チラシ・はがき・名刺・スマホの待ち受けが作れます。</p>
+  <p class="nav"><a href="../">背景削除ツール</a>　<a href="../text/">文字画像メーカー</a></p>
+
+  <div class="sizes" id="sizes">
+    <button type="button" class="chip" data-size="a4">A4</button>
+    <button type="button" class="chip" data-size="hagaki">はがき</button>
+    <button type="button" class="chip" data-size="meishi">名刺</button>
+    <button type="button" class="chip" data-size="phone">スマホの待ち受け</button>
+  </div>
+  <div class="phone-sizes" id="phoneSizes">
+    <button type="button" class="chip" data-phone="1920">1080 × 1920</button>
+    <button type="button" class="chip" data-phone="2400">1080 × 2400</button>
+  </div>
+
+  <div class="board-wrap"><div id="board">
+    <div id="bleedLabel">塗り足し</div>
+    <div id="trimLine"></div>
+    <div class="guide" id="guideV"></div>
+    <div class="guide" id="guideH"></div>
+  </div></div>
+
+  <div class="tools">
+    <button type="button" class="tool" id="addPhoto">＋ 写真を追加</button>
+    <button type="button" class="tool" id="addText">＋ 文字を追加</button>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" multiple hidden>
+
+  <div id="panel">
+    <textarea id="panelText" rows="2"></textarea>
+    <div class="row">
+      <select id="panelFont"></select>
+      <select id="panelWeight" style="flex:0 0 92px">
+        <option value="400">細め</option>
+        <option value="700">太め</option>
+        <option value="900">極太</option>
+      </select>
+      <input type="color" id="panelColor" title="文字の色">
+    </div>
+    <div class="row">
+      <span class="lbl">大きさ</span>
+      <input type="range" id="panelSize" min="10" max="200" value="60">
+    </div>
+  </div>
+
+  <div class="bgrow">
+    <span>台紙の背景色</span>
+    <input type="color" id="bgColor" value="#ffffff">
+  </div>
+
+  <div class="opts">
+    <label><input type="radio" name="fmt" value="png" checked> PNG</label>
+    <label><input type="radio" name="fmt" value="jpeg"> JPEG</label>
+    <label id="bleedOpt"><input type="checkbox" id="bleed"> 塗り足しあり（各辺3mm）</label>
+  </div>
+
+  <button type="button" id="save">保存する</button>
+  <p class="out-info" id="outInfo"></p>
+  <p class="save-note">作業内容はこの端末に自動保存されます。写真はサーバーに送信されません。</p>
+  <p class="clear-row"><button type="button" id="clearAll">下書きを消して最初から作る</button></p>
+
+  <section class="seo">
+    <h2><img src="../paw.svg" alt="">使い方<img src="../paw.svg" alt=""></h2>
+    <ol>
+      <li>台紙の大きさ（A4・はがき・名刺・スマホの待ち受け）を選びます。</li>
+      <li>「写真を追加」「文字を追加」で素材を置き、ドラッグで動かします。中心や端に近づくと吸着して補助線が出ます。</li>
+      <li>背景削除ツールや文字画像メーカーの「台紙に置く」からも、ダウンロードなしで素材を追加できます。</li>
+      <li>「保存する」を押すと、選んだ台紙サイズでPNGまたはJPEGが保存されます。紙のサイズは300dpi相当です。</li>
+    </ol>
+    <h2><img src="../paw.svg" alt="">こんな用途に<img src="../paw.svg" alt=""></h2>
+    <ul>
+      <li>保護猫の里親募集チラシ・プロフィールカード</li>
+      <li>お店のチラシ、はがき、名刺の下絵</li>
+      <li>スマホの待ち受け画像</li>
+    </ul>
+  </section>
+
+  <p class="copyright">Copyright © 2026 YUZUNEKO. All rights reserved.</p>
+</main>
+
+<script>
+const SIZES = {
+  a4:     { w:210, h:297, unit:'mm', bleed:3 },
+  hagaki: { w:100, h:148, unit:'mm', bleed:3 },
+  meishi: { w:91,  h:55,  unit:'mm', bleed:3 },
+  phone:  { w:1080, h:1920, unit:'px', bleed:0 },
+};
+const FONTS = [
+  ['Mochiy Pop One','ポップ','400'],['Zen Maru Gothic','丸ゴシック','400;700;900'],
+  ['Noto Sans JP','ゴシック','400;700;900'],['Noto Serif JP','明朝','400;700;900'],
+  ['Shippori Mincho','しっぽり明朝','400;700'],['Kaisei Decol','かいせい','400;700'],
+  ['Yusei Magic','ゆうせい','400'],['Kosugi Maru','こすぎ丸','400'],
+  ['M PLUS Rounded 1c','丸ゴシック2','400;700;800'],['Sawarabi Gothic','さわらび','400'],
+  ['Kiwi Maru','キウイ丸','400;500'],['Hachi Maru Pop','はち丸ポップ','400'],
+  ['Reggae One','レゲエ','400'],['DotGothic16','ドット','400'],
+  ['Yomogi','よもぎ手書き','400'],['Klee One','クレー手書き','400;600'],
+  ['Shippori Antique','アンティーク','400'],['Kaisei Tokumin','かいせい特民','400;700;800'],
+  ['Zen Old Mincho','禅オールド明朝','400;700;900'],['M PLUS 1p','ゴシック2','400;700;800'],
+  ['BIZ UDPGothic','UDゴシック','400;700'],['BIZ UDPMincho','UD明朝','400;700'],
+  ['Murecho','むれちょ','400;700;900'],['Zen Kaku Gothic New','禅角ゴシック','400;700;900'],
+  ['IBM Plex Sans JP','Plexゴシック','400;700'],['Mochiy Pop P One','ポップP','400'],
+  ['Stick No Bills','スティック','400;700'],
+];
+let state = { size:'a4', phoneH:1920, bleed:false, bg:'#ffffff', items:[] };
+let selectedId = null;
+const board = document.getElementById('board');
+const guideV = document.getElementById('guideV');
+const guideH = document.getElementById('guideH');
+const loadedFonts = new Set();
+
+function sizeDef() {
+  const s = { ...SIZES[state.size] };
+  if (state.size === 'phone') s.h = state.phoneH;
+  return s;
+}
+function bleedAmt() { return (state.bleed && state.size !== 'phone') ? sizeDef().bleed : 0; }
+function totalW() { return sizeDef().w + bleedAmt() * 2; }
+function totalH() { return sizeDef().h + bleedAmt() * 2; }
+function exportPx() {
+  const s = sizeDef(), b = bleedAmt();
+  if (s.unit === 'px') return { w:s.w, h:s.h };
+  const dpi = 300 / 25.4;
+  return { w:Math.round((s.w + b * 2) * dpi), h:Math.round((s.h + b * 2) * dpi) };
+}
+function scale() { return board.clientWidth / totalW(); }
+function uid() { return 'i' + Math.random().toString(36).slice(2, 9); }
+
+/* ---------- IndexedDB ---------- */
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('daishi-maker', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('kv'); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function kvGet(key) {
+  const db = await idb();
+  return new Promise((res) => {
+    const rq = db.transaction('kv').objectStore('kv').get(key);
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => res(undefined);
+  });
+}
+async function kvSet(key, val) {
+  const db = await idb();
+  return new Promise((res) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(val, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => res();
+  });
+}
+let saveTimer = null;
+function autosave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => kvSet('draft', state), 300);
+}
+
+/* ---------- フォント ---------- */
+function loadFont(fam) {
+  const f = FONTS.find((x) => x[0] === fam);
+  if (!f || loadedFonts.has(fam)) return Promise.resolve();
+  loadedFonts.add(fam);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=' + fam.replace(/ /g, '+') + ':wght@' + f[2] + '&display=swap';
+  document.head.appendChild(link);
+  return document.fonts.load('400 64px "' + fam + '"', 'あいうえおABC').catch(() => {});
+}
+
+/* ---------- 描画 ---------- */
+function fitBoard() {
+  const maxW = Math.min(560, document.querySelector('main').clientWidth - 32);
+  const ratio = totalH() / totalW();
+  let w = maxW, h = w * ratio;
+  const maxH = Math.max(320, window.innerHeight * 0.62);
+  if (h > maxH) { h = maxH; w = h / ratio; }
+  board.style.width = w + 'px';
+  board.style.height = h + 'px';
+}
+function measureText(it) {
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = it.weight + ' 100px "' + it.font + '", sans-serif';
+  const lines = (it.text || ' ').split('\n');
+  const w100 = Math.max(...lines.map((l) => c.measureText(l || ' ').width));
+  it.w = Math.max(it.fontSize * 0.6, w100 * it.fontSize / 100);
+  it.h = lines.length * it.fontSize * 1.4;
+}
+function render() {
+  fitBoard();
+  board.style.background = state.bg;
+  const sc = scale(), b = bleedAmt(), s = sizeDef();
+  const trim = document.getElementById('trimLine');
+  trim.style.left = (b * sc) + 'px'; trim.style.top = (b * sc) + 'px';
+  trim.style.width = (s.w * sc) + 'px'; trim.style.height = (s.h * sc) + 'px';
+  trim.style.display = b ? 'block' : 'none';
+  document.getElementById('bleedLabel').style.display = b ? 'block' : 'none';
+  board.querySelectorAll('.item').forEach((el) => el.remove());
+  for (const it of state.items) {
+    if (it.type === 'text') measureText(it);
+    const el = document.createElement('div');
+    el.className = 'item' + (it.id === selectedId ? ' sel' : '');
+    el.dataset.id = it.id;
+    el.style.left = ((it.x + b) * sc) + 'px';
+    el.style.top = ((it.y + b) * sc) + 'px';
+    el.style.width = (it.w * sc) + 'px';
+    el.style.height = (it.h * sc) + 'px';
+    if (it.type === 'image') {
+      const img = document.createElement('img');
+      img.src = it.url; img.alt = '';
+      el.appendChild(img);
+    } else {
+      const d = document.createElement('div');
+      d.className = 'txt';
+      d.textContent = it.text;
+      d.style.fontFamily = '"' + it.font + '", sans-serif';
+      d.style.fontWeight = it.weight;
+      d.style.fontSize = (it.fontSize * sc) + 'px';
+      d.style.color = it.color;
+      el.appendChild(d);
+    }
+    const del = document.createElement('div'); del.className = 'del'; del.textContent = '×';
+    const hd = document.createElement('div'); hd.className = 'handle'; hd.textContent = '↘';
+    el.appendChild(del); el.appendChild(hd);
+    board.appendChild(el);
+    attachDrag(el, it, hd, del);
+  }
+  document.querySelectorAll('#sizes .chip').forEach((c) => c.classList.toggle('on', c.dataset.size === state.size));
+  document.getElementById('phoneSizes').classList.toggle('open', state.size === 'phone');
+  document.querySelectorAll('#phoneSizes .chip').forEach((c) => c.classList.toggle('on', +c.dataset.phone === state.phoneH));
+  document.getElementById('bleedOpt').style.display = state.size === 'phone' ? 'none' : '';
+  document.getElementById('bleed').checked = state.bleed;
+  document.getElementById('bgColor').value = state.bg;
+  const px = exportPx();
+  document.getElementById('outInfo').textContent = '書き出しサイズ：' + px.w + ' × ' + px.h + ' px' +
+    (state.size !== 'phone' ? '（300dpi相当' + (state.bleed ? '・塗り足し込み' : '') + '）' : '');
+  syncPanel();
+}
+function syncPanel() {
+  const it = state.items.find((i) => i.id === selectedId);
+  const panel = document.getElementById('panel');
+  if (!it || it.type !== 'text') { panel.classList.remove('open'); return; }
+  panel.classList.add('open');
+  const ta = document.getElementById('panelText');
+  if (document.activeElement !== ta) ta.value = it.text;
+  document.getElementById('panelFont').value = it.font;
+  document.getElementById('panelWeight').value = String(it.weight);
+  document.getElementById('panelColor').value = it.color;
+  const s = sizeDef();
+  document.getElementById('panelSize').value = Math.round(it.fontSize / s.w * 1000);
+}
+
+/* ---------- ドラッグ・吸着 ---------- */
+function attachDrag(el, it, hd, del) {
+  del.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    state.items = state.items.filter((i) => i.id !== it.id);
+    if (selectedId === it.id) selectedId = null;
+    render(); autosave();
+  });
+  hd.addEventListener('pointerdown', (e) => {
+    e.stopPropagation(); e.preventDefault();
+    hd.setPointerCapture(e.pointerId);
+    const sc = scale(), sx = e.clientX, sw = it.w, sh = it.h, sf = it.fontSize;
+    const move = (ev) => {
+      const nw = Math.max(sizeDef().w * 0.03, sw + (ev.clientX - sx) / sc);
+      const k = nw / sw;
+      it.w = nw;
+      if (it.type === 'image') it.h = sh * k;
+      if (it.type === 'text') it.fontSize = sf * k;
+      render();
+    };
+    const up = () => { hd.removeEventListener('pointermove', move); hd.removeEventListener('pointerup', up); autosave(); };
+    hd.addEventListener('pointermove', move);
+    hd.addEventListener('pointerup', up);
+  });
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    selectedId = it.id;
+    el.setPointerCapture(e.pointerId);
+    const sc = scale(), sx = e.clientX, sy = e.clientY, ox = it.x, oy = it.y;
+    render();
+    const move = (ev) => {
+      it.x = ox + (ev.clientX - sx) / sc;
+      it.y = oy + (ev.clientY - sy) / sc;
+      snap(it);
+      render();
+    };
+    const up = () => {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      guideV.style.display = 'none'; guideH.style.display = 'none';
+      autosave();
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+  });
+}
+function snap(it) {
+  const s = sizeDef(), b = bleedAmt(), th = 8 / scale();
+  const xs = [0, s.w / 2, s.w, -b, s.w + b];
+  const ys = [0, s.h / 2, s.h, -b, s.h + b];
+  for (const o of state.items) {
+    if (o.id === it.id) continue;
+    xs.push(o.x, o.x + o.w / 2, o.x + o.w);
+    ys.push(o.y, o.y + o.h / 2, o.y + o.h);
+  }
+  let gx = null, gy = null;
+  for (const t of xs) {
+    for (const [off] of [[0], [it.w / 2], [it.w]]) {
+      if (Math.abs(it.x + off - t) < th) { it.x = t - off; gx = t; }
+    }
+  }
+  for (const t of ys) {
+    for (const [off] of [[0], [it.h / 2], [it.h]]) {
+      if (Math.abs(it.y + off - t) < th) { it.y = t - off; gy = t; }
+    }
+  }
+  const sc = scale();
+  if (gx !== null) { guideV.style.display = 'block'; guideV.style.left = ((gx + b) * sc) + 'px'; }
+  else guideV.style.display = 'none';
+  if (gy !== null) { guideH.style.display = 'block'; guideH.style.top = ((gy + b) * sc) + 'px'; }
+  else guideH.style.display = 'none';
+}
+board.addEventListener('pointerdown', (e) => {
+  if (e.target === board) { selectedId = null; render(); }
+});
+
+/* ---------- 追加 ---------- */
+async function addImageBlob(blob) {
+  const bmp = await createImageBitmap(blob);
+  const s = sizeDef();
+  const w = s.w * 0.55, h = w * bmp.height / bmp.width;
+  const it = { id:uid(), type:'image', blob, url:URL.createObjectURL(blob),
+    x:(s.w - w) / 2, y:(s.h - h) / 2, w, h };
+  state.items.push(it);
+  selectedId = it.id;
+  render(); autosave();
+}
+function addTextItem(props) {
+  const s = sizeDef();
+  const it = Object.assign({ id:uid(), type:'text', text:'文字を入力', font:'Mochiy Pop One',
+    weight:900, color:'#8f6f57', fontSize:s.w * 0.06, x:0, y:0, w:10, h:10 }, props || {});
+  measureText(it);
+  if (!props || props.x === undefined) { it.x = (s.w - it.w) / 2; it.y = (s.h - it.h) / 2; }
+  state.items.push(it);
+  selectedId = it.id;
+  loadFont(it.font).then(render);
+  render(); autosave();
+  return it;
+}
+document.getElementById('addPhoto').addEventListener('click', () => document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', async (e) => {
+  for (const f of e.target.files) await addImageBlob(f);
+  e.target.value = '';
+});
+document.getElementById('addText').addEventListener('click', () => addTextItem());
+board.addEventListener('dragover', (e) => e.preventDefault());
+board.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  for (const f of e.dataTransfer.files) if (f.type.startsWith('image/')) await addImageBlob(f);
+});
+
+/* ---------- サイズ・設定 ---------- */
+function changeSize(newSize, newPhoneH) {
+  const old = sizeDef();
+  if (newSize) state.size = newSize;
+  if (newPhoneH) state.phoneH = newPhoneH;
+  const nw = sizeDef(), k = nw.w / old.w;
+  for (const it of state.items) {
+    it.x *= k; it.y *= k; it.w *= k; it.h *= k;
+    if (it.type === 'text') it.fontSize *= k;
+  }
+  render(); autosave();
+}
+document.querySelectorAll('#sizes .chip').forEach((c) =>
+  c.addEventListener('click', () => { if (c.dataset.size !== state.size) changeSize(c.dataset.size); }));
+document.querySelectorAll('#phoneSizes .chip').forEach((c) =>
+  c.addEventListener('click', () => { if (+c.dataset.phone !== state.phoneH) changeSize(null, +c.dataset.phone); }));
+document.getElementById('bleed').addEventListener('change', (e) => { state.bleed = e.target.checked; render(); autosave(); });
+document.getElementById('bgColor').addEventListener('input', (e) => { state.bg = e.target.value; render(); autosave(); });
+document.getElementById('clearAll').addEventListener('click', () => {
+  if (!confirm('下書きを消して最初から作りますか？')) return;
+  state = { size:'a4', phoneH:1920, bleed:false, bg:'#ffffff', items:[] };
+  selectedId = null;
+  render(); autosave();
+});
+
+/* ---------- 文字パネル ---------- */
+const panelFont = document.getElementById('panelFont');
+FONTS.forEach((f) => {
+  const o = document.createElement('option');
+  o.value = f[0]; o.textContent = f[0] + '（' + f[1] + '）';
+  panelFont.appendChild(o);
+});
+function selText() { return state.items.find((i) => i.id === selectedId && i.type === 'text'); }
+document.getElementById('panelText').addEventListener('input', (e) => {
+  const it = selText(); if (!it) return;
+  it.text = e.target.value; render(); autosave();
+});
+panelFont.addEventListener('change', (e) => {
+  const it = selText(); if (!it) return;
+  it.font = e.target.value; loadFont(it.font).then(render); render(); autosave();
+});
+document.getElementById('panelWeight').addEventListener('change', (e) => {
+  const it = selText(); if (!it) return;
+  it.weight = +e.target.value; render(); autosave();
+});
+document.getElementById('panelColor').addEventListener('input', (e) => {
+  const it = selText(); if (!it) return;
+  it.color = e.target.value; render(); autosave();
+});
+document.getElementById('panelSize').addEventListener('input', (e) => {
+  const it = selText(); if (!it) return;
+  it.fontSize = sizeDef().w * (+e.target.value) / 1000; render(); autosave();
+});
+
+/* ---------- 保存 ---------- */
+document.getElementById('save').addEventListener('click', async () => {
+  const px = exportPx(), b = bleedAmt();
+  const canvas = document.createElement('canvas');
+  canvas.width = px.w; canvas.height = px.h;
+  const ctx = canvas.getContext('2d');
+  const k = px.w / totalW();
+  ctx.fillStyle = state.bg;
+  ctx.fillRect(0, 0, px.w, px.h);
+  for (const it of state.items) {
+    if (it.type === 'image') {
+      const bmp = await createImageBitmap(it.blob);
+      ctx.drawImage(bmp, (it.x + b) * k, (it.y + b) * k, it.w * k, it.h * k);
+    } else {
+      await loadFont(it.font);
+      await document.fonts.load(it.weight + ' 64px "' + it.font + '"', it.text).catch(() => {});
+      ctx.font = it.weight + ' ' + (it.fontSize * k) + 'px "' + it.font + '", sans-serif';
+      ctx.fillStyle = it.color;
+      ctx.textBaseline = 'top';
+      (it.text || '').split('\n').forEach((line, i) => {
+        ctx.fillText(line, (it.x + b) * k, (it.y + b + i * it.fontSize * 1.4) * k);
+      });
+    }
+  }
+  const fmt = document.querySelector('input[name="fmt"]:checked').value;
+  const blob = await new Promise((res) => canvas.toBlob(res, fmt === 'jpeg' ? 'image/jpeg' : 'image/png', 0.92));
+  const name = 'daishi_' + state.size + '.' + (fmt === 'jpeg' ? 'jpg' : 'png');
+  if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare) {
+    const file = new File([blob], name, { type: blob.type });
+    if (navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (_) {}
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+
+/* ---------- 起動：下書き復元＋受け取り ---------- */
+(async () => {
+  const draft = await kvGet('draft');
+  if (draft && draft.items) {
+    state = draft;
+    for (const it of state.items) {
+      if (it.type === 'image' && it.blob) it.url = URL.createObjectURL(it.blob);
+      if (it.type === 'text') loadFont(it.font);
+    }
+  }
+  render();
+  const inbox = await kvGet('inbox');
+  if (inbox && inbox.length) {
+    await kvSet('inbox', []);
+    for (const m of inbox) {
+      if (m.type === 'image' && m.blob) await addImageBlob(m.blob);
+      if (m.type === 'text') {
+        const s = sizeDef();
+        addTextItem({ text:m.text, font:m.font, weight:m.weight, color:m.color,
+          fontSize: s.w * (m.fontSizeRatio || 0.06) });
+      }
+    }
+  }
+  render();
+})();
+window.addEventListener('resize', render);
+</script>
+</body>
+</html>

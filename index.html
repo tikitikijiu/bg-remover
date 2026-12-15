@@ -469,6 +469,7 @@ async function acceptFile(file) {
     setStatus('');
     window.scrollTo({ top: work.offsetTop - 20, behavior: 'smooth' });
   } catch (err) {
+    if (tick) clearInterval(tick);
     console.error(err);
     setStatus('この写真は読み込めませんでした（iPhoneのHEICなど）。JPEGかPNGで試してください。', true);
   }
@@ -507,18 +508,23 @@ runBtn.addEventListener('click', async () => {
   cutInfo.textContent = '';
   setStatus('背景を判定しています…');
 
+  let tick;
   try {
     const { removeBackground } = await getRemover();
+    let shownPct = 0;
+    tick = setInterval(() => { shownPct = Math.min(95, shownPct + (shownPct < 60 ? 3 : 1)); setStatus('処理しています… ' + shownPct + '%'); }, 400);
     const result = await removeBackground(sourceBlob, {
       model: 'isnet_fp16',
       output: { format: 'image/png' },
       progress: (key, current, total) => {
         if (!total) return;
-        const pct = Math.min(100, Math.round((current / total) * 100));
-        setStatus('準備しています… ' + pct + '%');
+        const pct = Math.round((current / total) * 60);
+        if (pct > shownPct) { shownPct = pct; setStatus('処理しています… ' + shownPct + '%'); }
       }
     });
 
+    clearInterval(tick);
+    setStatus('処理しています… 100%');
     cutBlob = result;
     const bitmap = await createImageBitmap(result);
     cutWidth = bitmap.width;
@@ -530,6 +536,7 @@ runBtn.addEventListener('click', async () => {
     setStatus('できました。保存の形式を選んで保存してください。');
     refreshSaveLink();
   } catch (err) {
+    if (typeof tick !== 'undefined') clearInterval(tick);
     console.error(err);
     setStatus('処理できませんでした。回線が切れているか、対応していない形式かもしれません。', true);
   } finally {

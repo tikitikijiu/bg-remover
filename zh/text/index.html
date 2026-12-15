@@ -131,7 +131,7 @@
   <img class="logo" src="../../favicon.svg" alt="" width="56" height="56">
   <h1>文字图片生成器</h1>
   <p class="sub">用喜欢的字体把文字做成图片。<br>选好颜色和大小后保存。</p>
-  <p class="nav"><a href="../">背景删除工具在这里</a></p>
+  <p class="nav"><a href="../">背景删除工具在这里</a>　<a href="../board/">版式制作在这里</a></p>
 
   <textarea id="text" rows="3" placeholder="Text">视野无限广，窗外有蓝天。</textarea>
 
@@ -187,6 +187,7 @@
   </div>
 
   <button type="button" id="save">保存</button>
+  <button type="button" id="toBoard" style="display:block;width:100%;max-width:320px;margin:10px auto 0;padding:12px;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit">放到版式中</button>
   <p class="save-note">在手机上想保留透明PNG时，点「保存」后在分享菜单中选「存储到文件」。选「存储图像」会变成白底。</p>
 
   <section class="seo">
@@ -477,6 +478,26 @@ document.getElementById('save').addEventListener('click', async () => {
 textEl.addEventListener('focus', () => textEl.select());
 loadFont(fontIndex).then(render);
 render();
+
+document.getElementById('toBoard').addEventListener('click', async () => {
+  const db = await new Promise((res, rej) => {
+    const r = indexedDB.open('daishi-maker', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const inbox = await new Promise((res) => {
+    const rq = db.transaction('kv').objectStore('kv').get('inbox');
+    rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]);
+  });
+  inbox.push({ type:'text', text:textEl.value, font:FONTS[fontIndex][0],
+    weight:+weightEl.value, color:textColor.hex, fontSizeRatio:(+sizeEl.value)/600 });
+  await new Promise((res) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(inbox, 'inbox');
+    tx.oncomplete = res; tx.onerror = res;
+  });
+  location.href = '../board/';
+});
 </script>
 </body>
 </html>

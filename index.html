@@ -288,7 +288,7 @@
   <img class="logo" src="./favicon.svg" alt="" width="56" height="56">
   <h1>無料背景削除ツール</h1>
   <p class="sub">写真をドラッグ＆ドロップ<br>または選ぶだけで背景を透明にできます。<br>好きな色を背景にすることもできます。</p>
-  <p style="text-align:center;font-size:14px;margin:0 0 20px"><a href="./text/" style="color:var(--accent-dark)">文字画像メーカーはこちら</a></p>
+  <p style="text-align:center;font-size:14px;margin:0 0 20px"><a href="./text/" style="color:var(--accent-dark)">文字画像メーカーはこちら</a>　<a href="./board/" style="color:var(--accent-dark)">台紙メーカーはこちら</a></p>
   <div class="sample">
     <img id="sample-img" src="./sample.webp" style="cursor:pointer" alt="背景ありから背景なしへの変化" width="480" height="480">
     <p class="sample-note">写真を入れるだけで、背景が透明になります。<br class="sp-br">（画像をクリックで再生）</p>
@@ -341,6 +341,7 @@
     </div>
     <p id="status"></p>
     <a id="save" download hidden>保存する</a>
+    <button type="button" id="toBoard" hidden style="display:block;width:100%;max-width:320px;margin:10px auto 0;padding:12px;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit">台紙に置く</button>
     <p class="save-note">スマホで透過PNGのまま残したい場合、「保存する」→共有シートで「ファイルに保存」を選んでください。「画像を保存」だと白背景になります。</p>
   </section>
 
@@ -649,7 +650,7 @@ async function refreshSaveLink() {
     saveLink.download = sourceName + '_背景なし.png';
     saveBlob = cutBlob;
     saveName = saveLink.download;
-    saveLink.hidden = false;
+    saveLink.hidden = false; document.getElementById('toBoard').hidden = false;
     return;
   }
 
@@ -671,7 +672,7 @@ async function refreshSaveLink() {
   saveLink.download = sourceName + (fmt === 'color' ? '_背景色.png' : '_白背景.jpg');
   saveBlob = jpg;
   saveName = saveLink.download;
-  saveLink.hidden = false;
+  saveLink.hidden = false; document.getElementById('toBoard').hidden = false;
 }
 
 /* スマホでは共有シート経由で写真アプリに保存できるようにする */
@@ -709,6 +710,26 @@ window.addEventListener('paste', (e) => {
     img.src = "./sample.webp?r=" + Date.now();
   });
 })();
+
+document.getElementById('toBoard').addEventListener('click', async () => {
+  if (!cutBlob) return;
+  const db = await new Promise((res, rej) => {
+    const r = indexedDB.open('daishi-maker', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const inbox = await new Promise((res) => {
+    const rq = db.transaction('kv').objectStore('kv').get('inbox');
+    rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]);
+  });
+  inbox.push({ type:'image', blob:cutBlob });
+  await new Promise((res) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(inbox, 'inbox');
+    tx.oncomplete = res; tx.onerror = res;
+  });
+  location.href = './board/';
+});
 </script>
 </body>
 </html>

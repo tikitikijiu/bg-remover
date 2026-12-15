@@ -470,6 +470,7 @@ document.getElementById('save').addEventListener('click', async () => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 });
 
+textEl.addEventListener('focus', () => textEl.select());
 loadFont(fontIndex).then(render);
 render();
 </script>

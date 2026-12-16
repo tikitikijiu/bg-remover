@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Code Maker | Free, No Sign-up, Custom Colors</title>
+<meta name="description" content="Create a QR code from a URL or text for free. Choose QR and background colors, save as PNG, or place it on the Layout Maker for flyers and business cards. No sign-up.">
+<link rel="canonical" href="https://bg-remover-six-kohl.vercel.app/en/qr/">
+<meta property="og:title" content="QR Code Maker | Free, No Sign-up">
+<meta property="og:description" content="Create QR codes from URLs or text, in any color.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bg-remover-six-kohl.vercel.app/en/qr/">
+<meta property="og:image" content="https://bg-remover-six-kohl.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8f6f57">
+<meta name="google-adsense-account" content="ca-pub-3468467934493587">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f9f3ec; --ink:#333333; --sub:#7a736c; --line:#e3ded8; --accent:#8f6f57; --accent-dark:#7d5f4a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; }
+  html { -webkit-text-size-adjust:100%; }
+  main { max-width:720px; margin:0 auto; padding:28px 20px calc(64px + env(safe-area-inset-bottom)); }
+  @media (max-width:480px){ main{padding:20px 14px calc(48px + env(safe-area-inset-bottom));} h1{font-size:26px;} }
+  [hidden]{display:none!important;}
+  .logo{display:block;width:56px;height:56px;margin:4px auto 10px;border-radius:14px;}
+  h1{font-family:"Baloo 2",-apple-system,"Hiragino Sans",sans-serif;font-size:32px;font-weight:900;color:var(--accent);text-align:center;margin:0 0 8px;letter-spacing:.08em;line-height:1.3;}
+  .sub{color:var(--sub);font-size:13px;margin:0 0 22px;text-align:center;}
+  .nav{text-align:center;font-size:14px;margin:0 0 20px;}
+  .nav a{color:var(--accent-dark);}
+  textarea{width:100%;font-size:16px;padding:12px;border:1px solid #d8cfc4;border-radius:10px;background:#fff;color:var(--ink);font-family:inherit;resize:vertical;}
+  .preview{margin:16px auto 0;width:min(280px,80vw);aspect-ratio:1;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+  .preview canvas{width:100%;height:100%;display:block;image-rendering:pixelated;}
+  .warn{max-width:420px;margin:12px auto 0;font-size:13px;color:#b3541e;background:#fdf0e6;border:1px solid #f0d9c4;border-radius:10px;padding:10px 14px;text-align:center;}
+  .colors{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap;}
+  .color-box{text-align:center;font-size:13px;color:var(--sub);}
+  .swatch{width:64px;height:48px;border:1px solid #d8cfc4;border-radius:10px;cursor:pointer;padding:0;display:block;margin:0 auto 4px;}
+  .presets{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+  .preset{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d8cfc4;cursor:pointer;padding:0;}
+  .swap{display:block;margin:14px auto 0;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:999px;padding:8px 20px;font-size:13px;cursor:pointer;font-family:inherit;}
+  #save{display:block;width:100%;margin-top:18px;padding:13px 24px;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;border:none;cursor:pointer;font-family:inherit;}
+  #save:hover{background:var(--accent-dark);}
+  #toBoard{display:block;width:100%;max-width:320px;margin:10px auto 0;padding:12px;background:#fff;color:var(--accent-dark);border:1px solid #d3c3b8;border-radius:10px;font-size:15px;cursor:pointer;font-family:inherit;}
+  .save-note{font-size:12.5px;color:var(--sub);text-align:center;margin:10px 0 0;line-height:1.7;}
+  .seo{margin-top:36px;font-size:14px;}
+  .seo h2{font-size:17px;margin:32px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;}
+  .seo h2::before,.seo h2::after{content:"";width:22px;height:22px;background:url("../../paw.svg") center/contain no-repeat;flex:none;}
+  .seo h3{font-size:15px;margin:20px 0 4px;}
+  .seo p{margin:6px 0;}
+  .seo ol,.seo ul{padding-left:1.3em;margin:6px 0;}
+  .copyright{font-size:12px;color:var(--sub);text-align:center;margin:18px 0 0;}
+</style>
+</head>
+<body>
+<main>
+  <nav class="lang" style="text-align:right;font-size:13px;margin:0 0 12px;color:var(--sub)"><a href="../../qr/" hreflang="ja" style="color:var(--accent-dark);text-decoration:none">日本語</a> | <strong>English</strong> | <a href="../../zh/qr/" hreflang="zh-Hans" style="color:var(--accent-dark);text-decoration:none">中文</a> | <a href="../../ko/qr/" hreflang="ko" style="color:var(--accent-dark);text-decoration:none">한국어</a></nav>
+  <img class="logo" src="../../favicon.svg" alt="" width="56" height="56">
+  <h1>QR Code Maker</h1>
+  <p class="sub">Type a URL or text to make a QR code.<br>Pick any colors you like.</p>
+  <p class="nav"><a href="../">Background Remover</a>　<a href="../text/">Text Image Maker</a>　<a href="../board/">Layout Maker</a></p>
+
+  <textarea id="text" rows="2" placeholder="Enter a URL or text">https://example.com</textarea>
+
+  <div class="preview"><canvas id="cv" width="1024" height="1024"></canvas></div>
+  <p class="warn" id="warn" hidden></p>
+
+  <div class="colors">
+    <div class="color-box"><button type="button" class="swatch" id="fgBtn" aria-label="QR color"></button>QR color</div>
+    <div class="color-box"><button type="button" class="swatch" id="bgBtn" aria-label="Background"></button>Background</div>
+  </div>
+  <input type="color" id="fgInput" value="#333333" hidden>
+  <input type="color" id="bgInput" value="#ffffff" hidden>
+  <div class="presets" id="presets"></div>
+  <button type="button" class="swap" id="swap">Swap colors</button>
+
+  <button type="button" id="save">Save</button>
+  <button type="button" id="toBoard">Place on layout</button>
+  <p class="save-note">Tap “Place on layout” to put the QR code on the Layout Maker, ready for flyers and business cards.</p>
+
+  <section class="seo">
+    <h2>How to use</h2>
+    <ol>
+      <li>Type a URL or text in the box at the top.</li>
+      <li>Choose the QR color and background color. Tap a round color to change the QR color instantly.</li>
+      <li>Tap “Save” for a PNG image, or “Place on layout” to use it in the Layout Maker.</li>
+    </ol>
+    <h2>Good for</h2>
+    <ul>
+      <li>Flyers, business cards and shop cards linking to your site or SNS</li>
+      <li>Adoption event flyers linking to a listing page</li>
+      <li>Menus and booking pages for your shop</li>
+    </ul>
+    <h2>Frequently asked questions</h2>
+    <h3>Is it free? Do I need to sign up?</h3>
+    <p>Yes, it is free and no account is needed. What you type is never sent to a server.</p>
+    <h3>Will it still scan if I change the colors?</h3>
+    <p>Yes, as long as there is enough contrast between the QR color and the background. A warning appears when the contrast is too low. We recommend testing with your phone camera before printing.</p>
+    <h3>Can I make a white QR code?</h3>
+    <p>Yes. Set the QR color to white and the background to a dark color, or use the “Swap colors” button. Some older scanner apps cannot read inverted codes, so test before sharing.</p>
+  </section>
+
+  <p class="copyright">Copyright © 2026 YUZUNEKO. All rights reserved.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+const textEl=document.getElementById('text'), cv=document.getElementById('cv'), warn=document.getElementById('warn');
+const fgInput=document.getElementById('fgInput'), bgInput=document.getElementById('bgInput');
+const fgBtn=document.getElementById('fgBtn'), bgBtn=document.getElementById('bgBtn');
+qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+const PRESETS=['#333333','#7d5f4a','#1e3a5f','#8b2635','#2d5a3d','#5b3a8e','#ffffff'];
+const presetsEl=document.getElementById('presets');
+for(const c of PRESETS){
+  const b=document.createElement('button'); b.type='button'; b.className='preset'; b.style.background=c; b.title=c;
+  b.addEventListener('click',()=>{ fgInput.value=c; render(); });
+  presetsEl.appendChild(b);
+}
+function lum(hex){
+  const n=parseInt(hex.slice(1),16), ch=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+  return 0.2126*ch[0]+0.7152*ch[1]+0.0722*ch[2];
+}
+function render(){
+  fgBtn.style.background=fgInput.value; bgBtn.style.background=bgInput.value;
+  const text=textEl.value.trim();
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle=bgInput.value; ctx.fillRect(0,0,cv.width,cv.height);
+  warn.hidden=true;
+  if(!text){ warn.textContent='Please enter a URL or text.'; warn.hidden=false; return; }
+  let qr;
+  try{ qr=qrcode(0,'M'); qr.addData(text); qr.make(); }
+  catch(e){ warn.textContent='That text is too long for a QR code. Try something shorter.'; warn.hidden=false; return; }
+  const count=qr.getModuleCount(), quiet=4, total=count+quiet*2, cell=cv.width/total;
+  ctx.fillStyle=fgInput.value;
+  for(let r=0;r<count;r++) for(let c=0;c<count;c++)
+    if(qr.isDark(r,c)) ctx.fillRect(Math.floor((c+quiet)*cell),Math.floor((r+quiet)*cell),Math.ceil(cell),Math.ceil(cell));
+  const lf=lum(fgInput.value), lb=lum(bgInput.value);
+  const ratio=(Math.max(lf,lb)+0.05)/(Math.min(lf,lb)+0.05);
+  if(ratio<3){ warn.textContent='The two colors are too close and may not scan. Make one darker or lighter.'; warn.hidden=false; }
+  else if(lf>lb){ warn.textContent='The QR code is lighter than the background. Most phone cameras can read it, but test before sharing.'; warn.hidden=false; }
+}
+textEl.addEventListener('input',render);
+textEl.addEventListener('focus',()=>textEl.select());
+fgInput.addEventListener('input',render); bgInput.addEventListener('input',render);
+fgBtn.addEventListener('click',()=>fgInput.click());
+bgBtn.addEventListener('click',()=>bgInput.click());
+document.getElementById('swap').addEventListener('click',()=>{ const t=fgInput.value; fgInput.value=bgInput.value; bgInput.value=t; render(); });
+render();
+document.getElementById('save').addEventListener('click',async()=>{
+  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
+  const file=new File([blob],'qr-code.png',{type:'image/png'});
+  if(matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); return; }catch(_){}
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='qr-code.png'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+});
+document.getElementById('toBoard').addEventListener('click',async()=>{
+  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
+  const buffer=await blob.arrayBuffer();
+  const db=await new Promise((res,rej)=>{
+    const r=indexedDB.open('daishi-maker',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
+  const inbox=await new Promise(res=>{
+    const rq=db.transaction('kv').objectStore('kv').get('inbox');
+    rq.onsuccess=()=>res(rq.result||[]); rq.onerror=()=>res([]);
+  });
+  inbox.push({type:'image',buffer,mime:'image/png'});
+  await new Promise(res=>{
+    const tx=db.transaction('kv','readwrite');
+    tx.objectStore('kv').put(inbox,'inbox');
+    tx.oncomplete=res; tx.onerror=res;
+  });
+  location.href='../board/';
+});
+</script>
+</body>
+</html>

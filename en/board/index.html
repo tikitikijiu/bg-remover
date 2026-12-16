@@ -79,7 +79,7 @@
   <img class="logo" src="../../favicon.svg" alt="" width="56" height="56">
   <h1>Layout Maker</h1>
   <p class="sub">Pick a size and place photos and text.<br>Make flyers, postcards, business cards and wallpapers.</p>
-  <p class="nav"><a href="../">Background Remover</a>　<a href="../text/">Text Image Maker</a></p>
+  <p class="nav"><a href="../">Background Remover</a>　<a href="../text/">Text Image Maker</a>　<a href="../qr/">QR Code Maker</a></p>
 
   <div class="sizes" id="sizes">
     <button type="button" class="chip" data-size="a4">A4</button>
@@ -408,6 +408,17 @@ function attachDrag(el, it, hd, del) {
     hd.addEventListener('pointermove', move);
     hd.addEventListener('pointerup', up);
   });
+  const pointers = new Map();
+  let dragStart = null, pinchStart = null;
+  const applyPos = () => {
+    const sc = scale(), b = bleedAmt();
+    el.style.left = ((it.x + b) * sc) + 'px';
+    el.style.top = ((it.y + b) * sc) + 'px';
+    el.style.width = (it.w * sc) + 'px';
+    el.style.height = (it.h * sc) + 'px';
+    const txt = el.querySelector('.txt');
+    if (txt) txt.style.fontSize = (it.fontSize * sc) + 'px';
+  };
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     selectedId = it.id;
@@ -415,23 +426,56 @@ function attachDrag(el, it, hd, del) {
     syncPanel();
     document.getElementById('orderRow').style.display = 'flex';
     el.setPointerCapture(e.pointerId);
-    const sc = scale(), b = bleedAmt(), sx = e.clientX, sy = e.clientY, ox = it.x, oy = it.y;
-    const move = (ev) => {
-      it.x = ox + (ev.clientX - sx) / sc;
-      it.y = oy + (ev.clientY - sy) / sc;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragStart = { sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y };
+      pinchStart = null;
+    } else if (pointers.size === 2) {
+      const [p1, p2] = [...pointers.values()];
+      pinchStart = { dist: Math.hypot(p2.x - p1.x, p2.y - p1.y),
+        w: it.w, h: it.h, fontSize: it.fontSize, cx: it.x + it.w / 2, cy: it.y + it.h / 2 };
+      dragStart = null;
+      guideV.style.display = 'none'; guideH.style.display = 'none';
+    }
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const sc = scale();
+    if (pointers.size === 2 && pinchStart) {
+      const [p1, p2] = [...pointers.values()];
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      if (!dist || !pinchStart.dist) return;
+      const minW = sizeDef().w * 0.03;
+      const k = Math.max(minW / pinchStart.w, dist / pinchStart.dist);
+      it.w = pinchStart.w * k;
+      if (it.type === 'image') it.h = pinchStart.h * k;
+      if (it.type === 'text') { it.fontSize = pinchStart.fontSize * k; measureText(it); }
+      it.x = pinchStart.cx - it.w / 2;
+      it.y = pinchStart.cy - it.h / 2;
+      applyPos();
+    } else if (pointers.size === 1 && dragStart) {
+      it.x = dragStart.ox + (e.clientX - dragStart.sx) / sc;
+      it.y = dragStart.oy + (e.clientY - dragStart.sy) / sc;
       snap(it);
-      el.style.left = ((it.x + b) * sc) + 'px';
-      el.style.top = ((it.y + b) * sc) + 'px';
-    };
-    const up = () => {
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
+      applyPos();
+    }
+  });
+  const endPointer = (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 1) {
+      const [p] = [...pointers.values()];
+      dragStart = { sx: p.x, sy: p.y, ox: it.x, oy: it.y };
+      pinchStart = null;
+    } else if (pointers.size === 0) {
+      dragStart = null; pinchStart = null;
       guideV.style.display = 'none'; guideH.style.display = 'none';
       render(); autosave();
-    };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-  });
+    }
+  };
+  el.addEventListener('pointerup', endPointer);
+  el.addEventListener('pointercancel', endPointer);
 }
 function snap(it) {
   const s = sizeDef(), b = bleedAmt(), th = 8 / scale();
